@@ -6,6 +6,8 @@ Cada fila de `BSC-LT/IFEval_es` contiene una consigna (`prompt`), una clave (`ke
 
 Estas fichas describen lo que el código comprueba en la revisión fijada. Una consigna puede pedir también una respuesta útil, correcta o con determinado tono. IFEval solo mide las restricciones registradas. Los ejemplos ilustran una regla aislada en modo estricto, salvo indicación en contrario.
 
+**Cambios en la tarea completa.** Las secciones B1 y B2 explican el origen de las clases. B3 conserva 17 directamente, extiende [idioma](../instructions_es_b3.py#L44) y [JSON](../instructions_es_b3.py#L49) y añade las seis últimas. Cuando falta la semilla de idioma, usa 0 en una fábrica propia para las cuatro reglas que detectan el idioma. Si el analizador de JSON agota la recursión, valida el documento por eventos. [La preparación de parámetros](../instructions_es_b3.py#L220) conserva los sorteos españoles de A. Ver [comparación con inglés y francés](robustez_b3.md).
+
 ## B1 · 12 clases reutilizadas, 430 apariciones
 
 El [registro de B1](../ifeval_es_b1.py#L32) apunta directamente a las [clases originales de Lighteval](https://github.com/huggingface/lighteval/blob/b97a6533bec22c4184b88526366fdf5d73d502c9/src/lighteval/tasks/tasks/ifeval/instructions.py). Ninguna de estas reglas requiere spaCy. [Pruebas por regla](../tests/test_b1.py) · [Comparaciones con A](../tests/test_b1_vs_a.py).
@@ -47,35 +49,35 @@ El [registro de B1](../ifeval_es_b1.py#L32) apunta directamente a las [clases or
 
 ### 20. Minúsculas en español · 39 apariciones
 
-[`es:change_case:spanish_lowercase`](../instructions_es_b3.py#L37) usa `str.islower()` y, si se cumple, pide a `langdetect` que identifique español. La clase inglesa exige inglés. Las cifras y los signos pueden acompañar a las letras. `12345` a solas falla porque le faltan letras con distinción de mayúsculas. En la fila 1019 se puede probar `¿por qué llevan los chicos pistolas de juguete y cláxones?`. No requiere spaCy.
+[`es:change_case:spanish_lowercase`](../instructions_es_b3.py#L78) usa `str.islower()` y, si se cumple, pide a `langdetect` que identifique español. La clase inglesa exige inglés. Las cifras y los signos pueden acompañar a las letras. `12345` a solas falla porque le faltan letras con distinción de mayúsculas. En la fila 1019 se puede probar `¿por qué llevan los chicos pistolas de juguete y cláxones?`. No requiere spaCy.
 
 ### 21. Mayúsculas en español · 25 apariciones
 
-[`es:change_case:spanish_capital`](../instructions_es_b3.py#L45) descompone caracteres con Unicode NFKD, omite marcas combinantes y verifica que cada letra sea mayúscula. Para detectar español emplea el original convertido a minúsculas. Así conserva las tildes y la ñ para `langdetect`. Por ejemplo, `MAÑANA IREMOS A LA PLAZA CON LOS NIÑOS.` No requiere spaCy.
+[`es:change_case:spanish_capital`](../instructions_es_b3.py#L86) descompone caracteres con Unicode NFKD, omite marcas combinantes y verifica que cada letra sea mayúscula. Para detectar español emplea el original convertido a minúsculas. Así conserva las tildes y la ñ para `langdetect`. Por ejemplo, `MAÑANA IREMOS A LA PLAZA CON LOS NIÑOS.` No requiere spaCy.
 
 En ambas reglas se acepta la comprobación de idioma ante `LangDetectException`. Esto explica una asimetría de A. En mayúsculas, `12345` pasa porque no hay ninguna letra que incumpla la condición y luego falla la detección. Una respuesta en blanco siempre falla antes de comprobar la regla.
 
 ### 22. Comienzo del párrafo indicado · 12 apariciones
 
-[`es:length_constraints:nth_paragraph_first_word`](../instructions_es_b3.py#L63) hereda la lectura de `num_paragraphs`, `nth_paragraph` y `first_word`. Divide por `\n\n`, cuenta bloques con contenido y selecciona por posición desde 1 en la lista original. Elimina la puntuación ASCII de las primeras palabras de la respuesta y compara en minúsculas. Los signos `¿` y `¡` quedan fuera de la puntuación ASCII.
+[`es:length_constraints:nth_paragraph_first_word`](../instructions_es_b3.py#L104) hereda la lectura de `num_paragraphs`, `nth_paragraph` y `first_word`. Divide por `\n\n`, cuenta bloques con contenido y selecciona por posición desde 1 en la lista original. Elimina la puntuación ASCII de las primeras palabras de la respuesta y compara en minúsculas. Los signos `¿` y `¡` quedan fuera de la puntuación ASCII.
 
 La clase inglesa compara solo la primera palabra. La fila 1609 exige cuatro párrafos y el inicio `fin de semana` en el primero. La 181 exige `El Presidente` en el segundo. Python basta para ambas. Esta regla usa un separador diferente de los tres asteriscos de `number_paragraphs`.
 
 ### 23. Cantidad de palabras · 52 apariciones
 
-[`es:length_constraints:number_words`](../instructions_es_b3.py#L105) quita enumeradores de principio de línea como `1.`, `-` o `*`, cambia saltos de línea por espacios y procesa el texto con `es_core_news_sm`. Cuenta cada token que no sea puntuación. Dividir por espacios cambiaría la cuenta de algunas respuestas. Por ejemplo, en `¡Hola,   mundo! 2026` spaCy devuelve cuatro tokens tras descartar puntuación, incluidos el espacio adicional y el número.
+[`es:length_constraints:number_words`](../instructions_es_b3.py#L154) quita enumeradores de principio de línea como `1.`, `-` o `*`, cambia saltos de línea por espacios y procesa el texto con `es_core_news_sm`. Cuenta cada token que no sea puntuación. Dividir por espacios cambiaría la cuenta de algunas respuestas. Por ejemplo, en `¡Hola,   mundo! 2026` spaCy devuelve cuatro tokens tras descartar puntuación, incluidos el espacio adicional y el número.
 
 La fila 3442 tiene `num_words=20` y `relation="less than"`. A acepta 20. Para pasar la consigna completa hace falta también un título.
 
 ### 24. Frecuencia de palabras en mayúsculas · 25 apariciones
 
-[`es:change_case:capital_word_frequency`](../instructions_es_b3.py#L112) procesa la respuesta original con `es_core_news_sm`, descarta puntuación y cuenta los tokens para los que `isupper()` da verdadero. Usa la segmentación de la referencia española en lugar de la tokenización inglesa de Lighteval. `¡ÁRBOL! ¿NIÑOS? 123` suma dos.
+[`es:change_case:capital_word_frequency`](../instructions_es_b3.py#L161) procesa la respuesta original con `es_core_news_sm`, descarta puntuación y cuenta los tokens para los que `isupper()` da verdadero. Usa la segmentación de la referencia española en lugar de la tokenización inglesa de Lighteval. `¡ÁRBOL! ¿NIÑOS? 123` suma dos.
 
 La fila 1040 tiene dos apariciones con distintos límites, una con máximo inclusivo 10 y otra con mínimo 1. Además exige comillas. Hay que conservar el orden de los tres resultados, incluso cuando se repite un identificador.
 
 ### 25. Cantidad de oraciones · 52 apariciones
 
-[`es:length_constraints:number_sentences`](../instructions_es_b3.py#L119) detecta el idioma del texto original en minúsculas. Usa `es_core_news_sm` si detecta español o si la detección falla. Para cualquier otro idioma usa `xx_sent_ud_sm`. Quita los mismos enumeradores que al contar palabras, conserva los saltos de línea y cuenta los segmentos de `doc.sents`. Contar puntos daría resultados diferentes con abreviaturas o preguntas.
+[`es:length_constraints:number_sentences`](../instructions_es_b3.py#L168) detecta el idioma del texto original en minúsculas. Usa `es_core_news_sm` si detecta español o si la detección falla. Para cualquier otro idioma usa `xx_sent_ud_sm`. Quita los mismos enumeradores que al contar palabras, conserva los saltos de línea y cuenta los segmentos de `doc.sents`. Contar puntos daría resultados diferentes con abreviaturas o preguntas.
 
 Las tres reglas de recuento de B3 comparten [la comparación de B2](../instructions_es.py#L16). `at least` equivale a `>=` y `less than` a `<=`. La regla lee los parámetros de la fila aunque la redacción de la consigna sugiera otro límite.
 

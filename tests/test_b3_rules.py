@@ -19,7 +19,11 @@ def test_registro_completo():
     assert len(b3.INSTRUCTION_DICT_ES) == 25
     assert not b3.NEW_RULES.keys() & b2.INSTRUCTION_DICT_ES.keys()
     for rule, checker in b2.INSTRUCTION_DICT_ES.items():
-        assert b3.INSTRUCTION_DICT_ES[rule] is checker
+        if rule in {"es:language:response_language", "es:detectable_format:json_format"}:
+            assert issubclass(b3.INSTRUCTION_DICT_ES[rule], checker)
+            assert b3.INSTRUCTION_DICT_ES[rule] is not checker
+        else:
+            assert b3.INSTRUCTION_DICT_ES[rule] is checker
     with pytest.raises(ValueError, match="es:desconocida"):
         b3.build_checker("es:desconocida", {})
 

@@ -2,7 +2,9 @@
 
 [Uso](../README.md) · [Catálogo de reglas](reglas.md) · [Compatibilidad con Lighteval](compatibilidad.md) · [Informe de la ejecución](resultados_auditoria_b3.json)
 
-**Conclusión.** A y B3 coincidieron en las 5.410 comparaciones de la matriz con parámetros reales y semillas sincronizadas. Detectamos tres riesgos distintos al ampliar las pruebas. Un JSON extremo puede interrumpir B3 antes que A. La detección de idioma sin semilla puede producir puntuaciones distintas incluso al repetir A. Si se quita la relación de comparación, las dos implementaciones pueden elegir condiciones opuestas. Ninguna de las 204 instrucciones de recuento de la revisión fijada carece de esa relación.
+> **Informe histórico.** Los resultados de esta página corresponden a la implementación anterior. Consultá [los cambios y la verificación actual](robustez_b3.md) para repetir la auditoría con B3 actualizado. Para reproducir el diagnóstico original usá el commit `ecede10`.
+
+**Conclusión original.** A y B3 coincidieron en las 5.410 comparaciones de la matriz con parámetros reales y semillas sincronizadas. Detectamos tres riesgos distintos al ampliar las pruebas. Un JSON extremo puede interrumpir B3 antes que A. La detección de idioma sin semilla puede producir puntuaciones distintas incluso al repetir A. Si se quita la relación de comparación, las dos implementaciones pueden elegir condiciones opuestas. Ninguna de las 204 instrucciones de recuento de la revisión fijada carece de esa relación.
 
 Se auditó el código del commit local `f0b3816`, sin cambios en A, B3 ni Lighteval. El alcance es la corrección de textos fijos en CPU. Las pruebas no miden si un modelo entiende la consigna. La [revisión anterior](compatibilidad.md) cubre además la entrada nativa y el adaptador de Inspect AI.
 
@@ -28,7 +30,7 @@ El [informe guardado](resultados_auditoria_b3.json) incluye versiones de Python,
 
 [El programa](../auditar_b3.py#L48) exige PyTorch de CPU, activa `spacy.require_cpu()`, carga el corrector de referencia y verifica el tamaño de la revisión fijada. Usa las 541 claves originales, 834 instrucciones y 25 identificadores. Se comprueba además que todas las filas tienen instrucciones y que cada una tiene sus parámetros en la posición correspondiente.
 
-Para cada entrada se ejecutan dos rutas de Lighteval con el mismo `ModelResponse` y sus propios formateadores. [A](../ifeval_es.py#L55) llama a `process_results` de EleutherAI y [B3](../ifeval_es_b3.py#L55) ejecuta las clases locales. Se comparan los cuatro resultados completos, incluidas las listas por instrucción en el orden original. Se distingue una excepción de un `False`. Antes de comparar se sincronizan `random` y `DetectorFactory.seed`. También se verifica el estado de `random` al terminar cada ruta.
+Para cada entrada se ejecutan dos rutas de Lighteval con el mismo `ModelResponse` y sus propios formateadores. [A](../ifeval_es.py#L55) llama a `process_results` de EleutherAI y [B3](../ifeval_es_b3.py#L61) ejecuta las clases locales. Se comparan los cuatro resultados completos, incluidas las listas por instrucción en el orden original. Se distingue una excepción de un `False`. Antes de comparar se sincronizan `random` y `DetectorFactory.seed`. También se verifica el estado de `random` al terminar cada ruta.
 
 ## 2. Probar respuestas difíciles con las filas originales
 
@@ -44,13 +46,13 @@ Para cada entrada se ejecutan dos rutas de Lighteval con el mismo `ModelResponse
 
 **Resultado.** Las cuatro métricas coincidieron en las 5.410 parejas de evaluaciones, que abarcan 8.340 apariciones de instrucciones por modo y por corrector. No hubo errores ni diferencias de estado aleatorio en esta matriz. Coincidir incluye la posibilidad de que ambos rechacen el mismo texto.
 
-Para evitar que dos correctores que siempre rechazaran una instrucción pasaran inadvertidos, [las pruebas por regla](../tests/test_auditoria_b3.py#L92) aíslan parámetros reales de cada uno de los 25 identificadores. Para cada uno exigen un acierto y un fallo estrictos y comparan ocho transformaciones adicionales. Son 250 comparaciones, con posibles repeticiones si la transformación deja el texto igual.
+Para evitar que dos correctores que siempre rechazaran una instrucción pasaran inadvertidos, [las pruebas por regla](../tests/test_auditoria_b3.py#L93) aíslan parámetros reales de cada uno de los 25 identificadores. Para cada uno exigen un acierto y un fallo estrictos y comparan ocho transformaciones adicionales. Son 250 comparaciones, con posibles repeticiones si la transformación deja el texto igual.
 
 ## 3. Observar la evaluación flexible y los sorteos
 
-La [traza de la fila 2395](../tests/test_auditoria_b3.py#L124) usa `sys.setprofile` para observar la entrada a `JsonFormat.check_following`. Restaura el perfil anterior al terminar. El texto contiene asteriscos, espacios internos, acentos y saltos CRLF. Se eligió un JSON inválido en todas las variantes para que ninguna aprobación interrumpiera el recorrido. En ambos correctores se observaron las nueve llamadas previstas, una estricta y ocho flexibles, con las mismas cadenas en el mismo orden.
+La [traza de la fila 2395](../tests/test_auditoria_b3.py#L125) usa `sys.setprofile` para observar la entrada a `JsonFormat.check_following`. Restaura el perfil anterior al terminar. El texto contiene asteriscos, espacios internos, acentos y saltos CRLF. Se eligió un JSON inválido en todas las variantes para que ninguna aprobación interrumpiera el recorrido. En ambos correctores se observaron las nueve llamadas previstas, una estricta y ocho flexibles, con las mismas cadenas en el mismo orden.
 
-[La prueba de orden](../tests/test_auditoria_b3.py#L163) evalúa ocho filas en tres órdenes con tres semillas. Se fija la semilla al inicio de cada recorrido, sin reiniciarla entre filas. Se comparan las salidas y el estado final. Esto permite detectar si B3 consume sorteos de más o de menos al construir las reglas que preceden a las filas 1122 y 1129.
+[La prueba de orden](../tests/test_auditoria_b3.py#L162) evalúa ocho filas en tres órdenes con tres semillas. Se fija la semilla al inicio de cada recorrido, sin reiniciarla entre filas. Se comparan las salidas y el estado final. Esto permite detectar si B3 consume sorteos de más o de menos al construir las reglas que preceden a las filas 1122 y 1129.
 
 La [prueba de sensibilidad](../auditar_b3.py#L204) recorre 32 semillas en cada una de las filas 1019, 1122 y 1129. A y B3 coinciden en los 96 pares sincronizados. Para las dos últimas filas se observa específicamente la regla de frecuencia de letra con `yyyyyy`. En cada una, 3 semillas producen aprobado estricto y fallo flexible, una produce fallo estricto y aprobado flexible y 28 fallan en ambos modos. La referencia vuelve a sortear la letra al preparar el segundo modo.
 
@@ -84,7 +86,7 @@ Las dos clases llaman a `json.loads` y capturan `ValueError`. Un `RecursionError
 
 **Impacto.** Un lote sin manejo de excepciones puede interrumpirse. No hay una nota de cero que se pueda promediar para esa muestra. La recomendación es comunicar la clave y el error en el ejecutor y acordar una política para estos casos antes de introducir cambios de puntuación. No se elevó el límite ni se cambió el corrector.
 
-[Otros controles](../tests/test_auditoria_b3.py#L204) incluyen JSON de 128 niveles, claves repetidas, un entero de 5.000 dígitos, un carácter de control, BOM y una respuesta recuperable en flexible. También se comprobó el límite de longitud de spaCy con la fila 3442 y un texto de un carácter más que `max_length`. A y B3 lanzan el mismo `ValueError` con código `E088`. Es un límite común de ejecución.
+[Otros controles](../tests/test_auditoria_b3.py#L203) incluyen JSON de 128 niveles, claves repetidas, un entero de 5.000 dígitos, un carácter de control, BOM y una respuesta recuperable en flexible. También se comprobó el límite de longitud de spaCy con la fila 3442 y un texto de un carácter más que `max_length`. A y B3 lanzan el mismo `ValueError` con código `E088`. Es un límite común de ejecución.
 
 ## 5. Probar cambios de esquema en copias sintéticas
 
@@ -107,7 +109,7 @@ Por ejemplo, al omitir `relation` en la regla de 300 palabras de la fila 1000, A
 
 ### Filas mal formadas
 
-Se alteró una copia de la fila 1130 con respuesta `tt`. [Estos casos](../auditar_b3.py#L281) separan la validación de estructura de los errores de puntuación.
+Se alteró una copia de la fila 1130 con respuesta `tt`. [Estos casos](../auditar_b3.py#L322) separan la validación de estructura de los errores de puntuación.
 
 | Cambio | A | B3 |
 |---|---|---|

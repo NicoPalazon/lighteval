@@ -26,16 +26,22 @@ NEW_RULES = {
     "es:change_case:spanish_capital": es.CapitalLettersSpanishChecker,
     "es:length_constraints:nth_paragraph_first_word": es.ParagraphFirstWordCheck,
 }
-INSTRUCTION_DICT_ES = {**b2.INSTRUCTION_DICT_ES, **NEW_RULES}
+# Las dos subclases preservan la preparación original y solo cambian la comprobación.
+B3_OVERRIDES = {
+    "es:language:response_language": es.ResponseLanguageChecker,
+    "es:detectable_format:json_format": es.JsonFormat,
+}
+INSTRUCTION_DICT_ES = {**b2.INSTRUCTION_DICT_ES, **NEW_RULES, **B3_OVERRIDES}
 
 
 def build_checker(rule: str, params: dict):
-    if rule in b2.INSTRUCTION_DICT_ES:
-        return b2.build_checker(rule, params)
-    if rule not in NEW_RULES:
+    if rule not in INSTRUCTION_DICT_ES:
         raise ValueError(f"Regla fuera de B3: {rule}")
-    checker = NEW_RULES[rule](rule)
-    checker.build_description(**{k: v for k, v in params.items() if v})
+    kwargs = es.prepare_params(rule, params)
+    if rule in b2.INSTRUCTION_DICT_ES and rule not in B3_OVERRIDES:
+        return b2.build_checker(rule, kwargs)
+    checker = INSTRUCTION_DICT_ES[rule](rule)
+    checker.build_description(**kwargs)
     return checker
 
 

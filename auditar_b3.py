@@ -278,6 +278,47 @@ def omitted_relations(rows):
     return {"por_regla": totals, "ejemplos": examples}
 
 
+def omitted_fields(rows):
+    """Quitar un campo activo por vez. Separar los rechazos de datos sin puntuación."""
+    counts = Counter()
+    rejected = Counter()
+    incidents = []
+    response = ModelResponse(text=["Tiempo y perro. Una casa en la ciudad."])
+    for row in rows:
+        for index, (rule, params) in enumerate(
+            zip(row["instruction_id_list"], row["kwargs"], strict=True)
+        ):
+            for field, value in params.items():
+                if not value:
+                    continue
+                copy = dict(
+                    row,
+                    instruction_id_list=[rule],
+                    kwargs=[{k: v for k, v in params.items() if k != field}],
+                )
+                pair, same = compare(copy, response, seed=0)
+                if (
+                    "error" in pair["A"]
+                    and pair["B3"].get("error") == "ValueError"
+                    and field in ("language", "section_spliter", "prompt_to_repeat")
+                ):
+                    rejected[field] += 1
+                    continue
+                status = category(pair)
+                counts[status] += 1
+                if not same or status != "iguales":
+                    incidents.append(
+                        {
+                            "key": row["key"],
+                            "indice": index,
+                            "campo": field,
+                            "azar_igual": same,
+                            **pair,
+                        }
+                    )
+    return {"casos": counts, "rechazados_por_ambos": rejected, "incidencias": incidents}
+
+
 def invalid_inputs(row):
     examples = {
         "sin_instrucciones": dict(row, instruction_id_list=[], kwargs=[]),
@@ -298,6 +339,7 @@ def probes(rows):
         "semillas_sincronizadas": sensitivity(by_key),
         "idioma_sin_semilla_1019": unseeded(by_key[1019]),
         "relacion_omitida_sintetica": omitted_relations(rows),
+        "campo_omitido_sintetico": omitted_fields(rows),
         "entradas_invalidas_sinteticas": invalid_inputs(by_key[1130]),
     }
 
@@ -331,6 +373,7 @@ def main():
                 "lighteval",
                 "torch",
                 "langdetect",
+                "ijson",
                 "spacy",
                 "es_core_news_sm",
                 "xx_sent_ud_sm",
@@ -355,7 +398,18 @@ def main():
     )
     print(args.salida)
     if report.get("matriz", {}).get("incidencias"):
-        raise SystemExit(1)
+        raise SystemExit("Se detectaron diferencias en las filas originales")
+    if "sondas" in report:
+        checks = report["sondas"]
+        if checks["campo_omitido_sintetico"]["incidencias"]:
+            raise SystemExit("Revisá los parámetros omitidos")
+        if checks["idioma_sin_semilla_1019"]["distintos"]["B3_vs_si_misma"]:
+            raise SystemExit("B3 no repite su dictamen de idioma")
+        if any(not k.endswith(" / pasa") for k in checks["json_2395"]["casos_A_B3"]):
+            raise SystemExit("B3 rechazó un JSON válido o falló al procesarlo")
+        counts = checks["relacion_omitida_sintetica"]["por_regla"]
+        if any(c.get("iguales") != c["reales"] for c in counts.values()):
+            raise SystemExit("Revisá los sorteos de relaciones omitidas")
 
 
 if __name__ == "__main__":

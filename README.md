@@ -7,7 +7,7 @@ Las cuatro tareas se cargan localmente mediante `--custom-tasks` y usan la misma
 | `ifeval-es` (A) | [ifeval_es.py](ifeval_es.py) | EleutherAI | 541 consignas, 25 tipos de regla |
 | `ifeval-es-b1` (B1) | [ifeval_es_b1.py](ifeval_es_b1.py) | Clases existentes de Lighteval | 213 consignas completas, 12 tipos de regla |
 | `ifeval-es-b2` (B2) | [ifeval_es_b2.py](ifeval_es_b2.py) | Las 12 clases de B1 más [7 adaptaciones](instructions_es.py) | 365 consignas completas, 19 tipos de regla |
-| `ifeval-es-b3` (B3) | [ifeval_es_b3.py](ifeval_es_b3.py) | Las 19 clases de B2 más [6 reglas españolas](instructions_es_b3.py) | 541 consignas, 25 tipos de regla |
+| `ifeval-es-b3` (B3) | [ifeval_es_b3.py](ifeval_es_b3.py) | 17 clases de B2, dos subclases y [6 reglas españolas](instructions_es_b3.py) | 541 consignas, 25 tipos de regla |
 
 **B1 y B2 son subconjuntos de desarrollo.** Para comparar resultados agregados, cada par de tareas debe recibir las mismas consignas y respuestas. Ninguno de los dos subconjuntos representa el benchmark completo.
 
@@ -57,7 +57,7 @@ python -m pytest -q tests/test_b3_compat.py
 HF_HUB_OFFLINE=1 python -m pytest -q
 ```
 
-[B3](ifeval_es_b3.py) conserva el formateador y las agregaciones de B2. Quita el filtro de filas y delega la construcción de los 19 correctores existentes en B2. Cada ID desconocido produce un error. Las seis clases nuevas están en [instructions_es_b3.py](instructions_es_b3.py). B3 funciona sin importar `lm_eval`. La comparación contra A sí lo importa.
+[B3](ifeval_es_b3.py) conserva el formateador y las agregaciones de B2. Quita el filtro de filas y delega 17 correctores en B2. Extiende los de idioma y JSON para estabilizar la detección y validar JSON muy profundo. Cada ID desconocido produce un error. Las seis clases nuevas están en [instructions_es_b3.py](instructions_es_b3.py). B3 funciona sin importar `lm_eval`. La comparación contra A sí lo importa.
 
 | Recorrido de [test_b3_vs_a.py](tests/test_b3_vs_a.py) | Comparaciones |
 |---|---:|
@@ -72,13 +72,13 @@ Las 2.858 comparaciones coincidieron en las versiones fijadas. También se compa
 
 ### Auditoría de robustez
 
-[Resultados y casos reproducibles](docs/auditoria_b3.md) · [Informe JSON](docs/resultados_auditoria_b3.json) · [Pruebas por regla](tests/test_auditoria_b3.py)
+[Comparación con inglés y francés y resultados de B3](docs/robustez_b3.md) · [Desarrollo](docs/resultados_robustez_b3.json) · [PyPI 0.13.0](docs/resultados_robustez_pypi.json) · [Diagnóstico inicial](docs/auditoria_b3.md)
 
-La matriz recorrió las 541 filas con diez respuestas de estrés por fila. Las 5.410 comparaciones con semillas sincronizadas coincidieron. Las sondas adicionales encontraron variación del detector de idioma sin semilla, un límite con JSON extremadamente profundo y diferencias si se eliminan parámetros en copias sintéticas.
+Las 5.410 comparaciones con semillas sincronizadas coincidieron en ambas versiones. B3 aplica una semilla local al detector si falta, valida JSON extremo con `ijson` cuando se agota la recursión y prepara los parámetros incompletos según A. Para comparar puntuaciones con A hay que fijar las mismas semillas en ambos correctores. A puede variar sin semilla y lanzar una excepción con JSON muy anidado.
 
 ```bash
 HF_HUB_OFFLINE=1 python auditar_b3.py
-HF_HUB_OFFLINE=1 python -m pytest -q tests/test_auditoria_b3.py
+HF_HUB_OFFLINE=1 python -m pytest -q tests/test_auditoria_b3.py tests/test_robustez_b3.py
 ```
 
 ### Qué necesita spaCy

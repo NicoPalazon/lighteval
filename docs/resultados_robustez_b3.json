@@ -1,0 +1,218 @@
+{
+  "sha256_referencia": {
+    "utils.py": "0d4502d81696308feb7665fce5e06d976e979d6bc5669d6ff74c6c20a9b3bc97",
+    "instructions/es_instructions.py": "81ece9e578195df8267d8bea2b22d8454a8c0dd1f25a63add6075c3dba86ef38",
+    "instruction_utils/es_instructions_util.py": "b2086d7e09a3fd599c1b340b6b35692c1725a7d9a30f762615372637a507c1da",
+    "instructions_registry.py": "aac1d7b92786d04d712cb742de9133fe9421075ac123169abbe1b84281750bed"
+  },
+  "revision": "9d595fc42ac6df86998633aaa79c2ab17dfb1851",
+  "versiones": {
+    "lm_eval": "0.4.13",
+    "lighteval": "0.13.1.dev0",
+    "torch": "2.10.0+cpu",
+    "langdetect": "1.0.9",
+    "ijson": "3.6.0",
+    "spacy": "3.8.21",
+    "es_core_news_sm": "3.8.0",
+    "xx_sent_ud_sm": "3.8.0",
+    "ca_core_news_sm": "3.8.0"
+  },
+  "python": "3.11.15",
+  "sondas": {
+    "json_2395": {
+      "limite": 1000,
+      "primer_error": {
+        "A": 984
+      },
+      "marcos_json_loads_estricto_flexible": {
+        "A": [
+          13,
+          13
+        ],
+        "B3": [
+          15,
+          15
+        ]
+      },
+      "profundidades_distintas": [
+        984,
+        985,
+        986,
+        987,
+        988,
+        989,
+        990,
+        991,
+        992,
+        993,
+        994,
+        995,
+        996,
+        997,
+        998,
+        999,
+        1000,
+        1001
+      ],
+      "casos_A_B3": {
+        "pasa / pasa": 82,
+        "RecursionError / pasa": 18
+      }
+    },
+    "semillas_sincronizadas": {
+      "1019": {
+        "[True, True]": 6,
+        "[False, False]": 26
+      },
+      "1122": {
+        "[True, False]": 3,
+        "[False, False]": 28,
+        "[False, True]": 1
+      },
+      "1129": {
+        "[True, False]": 3,
+        "[False, False]": 28,
+        "[False, True]": 1
+      }
+    },
+    "idioma_sin_semilla_1019": {
+      "pares_por_grupo": 40,
+      "distintos": {
+        "A_vs_B3": 39,
+        "A_vs_si_misma": 17,
+        "B3_vs_si_misma": 0
+      }
+    },
+    "relacion_omitida_sintetica": {
+      "por_regla": {
+        "es:keywords:frequency": {
+          "reales": 42,
+          "iguales": 42
+        },
+        "es:keywords:letter_frequency": {
+          "reales": 33,
+          "iguales": 33
+        },
+        "es:change_case:capital_word_frequency": {
+          "reales": 25,
+          "iguales": 25
+        },
+        "es:length_constraints:number_sentences": {
+          "reales": 52,
+          "iguales": 52
+        },
+        "es:length_constraints:number_words": {
+          "reales": 52,
+          "iguales": 52
+        }
+      },
+      "ejemplos": {}
+    },
+    "campo_omitido_sintetico": {
+      "casos": {
+        "iguales": 806
+      },
+      "rechazados_por_ambos": {
+        "prompt_to_repeat": 41,
+        "section_spliter": 14,
+        "language": 31
+      },
+      "incidencias": []
+    },
+    "entradas_invalidas_sinteticas": {
+      "sin_instrucciones": {
+        "A": {
+          "prompt_level_strict_acc": true,
+          "inst_level_strict_acc": [],
+          "prompt_level_loose_acc": true,
+          "inst_level_loose_acc": []
+        },
+        "B3": {
+          "error": "ValueError",
+          "detalle": "B3 requiere al menos una regla"
+        }
+      },
+      "sin_parametros": {
+        "A": {
+          "error": "IndexError",
+          "detalle": "list index out of range"
+        },
+        "B3": {
+          "error": "ValueError",
+          "detalle": "zip() argument 2 is shorter than argument 1"
+        }
+      },
+      "parametros_sobrantes": {
+        "A": {
+          "prompt_level_strict_acc": true,
+          "inst_level_strict_acc": [
+            true
+          ],
+          "prompt_level_loose_acc": true,
+          "inst_level_loose_acc": [
+            true
+          ]
+        },
+        "B3": {
+          "error": "ValueError",
+          "detalle": "zip() argument 2 is longer than argument 1"
+        }
+      },
+      "id_desconocido": {
+        "A": {
+          "error": "KeyError",
+          "detalle": "'es:desconocida'"
+        },
+        "B3": {
+          "error": "ValueError",
+          "detalle": "Regla fuera de B3: es:desconocida"
+        }
+      }
+    }
+  },
+  "matriz": {
+    "textos": [
+      "blancos",
+      "unicode",
+      "descompuesto",
+      "invisibles",
+      "listas",
+      "idiomas",
+      "formato",
+      "json",
+      "separadores",
+      "posdata"
+    ],
+    "casos": {
+      "iguales": 5410
+    },
+    "por_regla": {
+      "es:change_case:capital_word_frequency": 250,
+      "es:change_case:spanish_capital": 250,
+      "es:change_case:spanish_lowercase": 390,
+      "es:combination:repeat_prompt": 410,
+      "es:combination:two_responses": 240,
+      "es:detectable_content:number_placeholders": 270,
+      "es:detectable_content:postscript": 260,
+      "es:detectable_format:constrained_response": 100,
+      "es:detectable_format:json_format": 170,
+      "es:detectable_format:multiple_sections": 140,
+      "es:detectable_format:number_bullet_lists": 310,
+      "es:detectable_format:number_highlighted_sections": 480,
+      "es:detectable_format:title": 370,
+      "es:keywords:existence": 390,
+      "es:keywords:forbidden_words": 490,
+      "es:keywords:frequency": 420,
+      "es:keywords:letter_frequency": 330,
+      "es:language:response_language": 310,
+      "es:length_constraints:nth_paragraph_first_word": 120,
+      "es:length_constraints:number_paragraphs": 270,
+      "es:length_constraints:number_sentences": 520,
+      "es:length_constraints:number_words": 520,
+      "es:punctuation:no_comma": 660,
+      "es:startend:end_checker": 260,
+      "es:startend:quotation": 410
+    },
+    "incidencias": []
+  }
+}

@@ -7,6 +7,7 @@ import unicodedata
 import pytest
 from langdetect import DetectorFactory
 from lighteval.models.model_output import ModelResponse
+from lighteval.tasks.tasks.ifeval.instructions import JsonFormat
 
 from auditar_b3 import RELATIONS, TASKS, compare, load_rows, score
 from ifeval_es_b3 import INSTRUCTION_DICT_ES
@@ -127,9 +128,7 @@ def test_traza_de_variantes(rows):
 
     methods = {
         es_instructions.JsonFormat.check_following.__code__,
-        INSTRUCTION_DICT_ES[
-            "es:detectable_format:json_format"
-        ].check_following.__code__,
+        JsonFormat.check_following.__code__,
     }
     text = "*Inicio*\r\n  **inválido**  \r\n*Fin*"
     expected = [
