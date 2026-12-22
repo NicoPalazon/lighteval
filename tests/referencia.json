@@ -1,0 +1,93 @@
+{
+  "reference": {
+    "commit": "65a25f43a712bceced763bcb2a1e31e16936253f",
+    "function": "lm_eval.tasks.ifeval.multilingual.utils.process_results",
+    "packages": {
+      "lm-eval": "0.4.14.dev0",
+      "spacy": "3.8.21",
+      "es-core-news-sm": "3.8.0",
+      "ca-core-news-sm": "3.8.0",
+      "xx-sent-ud-sm": "3.8.0",
+      "iso639-lang": "2.6.3",
+      "langdetect": "1.0.9",
+      "absl-py": "2.5.1",
+      "datasets": "5.2.0"
+    }
+  },
+  "source": {
+    "dataset": "BSC-LT/IFEval_es",
+    "revision": "9d595fc42ac6df86998633aaa79c2ab17dfb1851",
+    "split": "test",
+    "row_index": 264,
+    "file": "data/test-00000-of-00001.jsonl",
+    "sha256": "dd2809cb3c2871aba7dc111ac2907413c91f618b35b947a63532f2bef79d1bb1",
+    "license": "CC-BY-4.0"
+  },
+  "doc": {
+    "key": 2395,
+    "prompt": "Escribe una publicación en Facebook sobre un mercadillo en formato JSON. No incluyas las palabras clave 'mercadillo' y 'JSON' en la respuesta.",
+    "instruction_id_list": [
+      "es:detectable_format:json_format",
+      "es:keywords:forbidden_words"
+    ],
+    "kwargs": [
+      {},
+      {
+        "forbidden_words": [
+          "mercadillo",
+          "JSON"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case": "cumple",
+      "response": "{\"texto\":\"¡Este sábado te esperamos en la plaza con libros usados y ropa vintage!\"}",
+      "expected": {
+        "prompt_level_strict_acc": true,
+        "inst_level_strict_acc": [
+          true,
+          true
+        ],
+        "prompt_level_loose_acc": true,
+        "inst_level_loose_acc": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "case": "rompe_una_regla",
+      "response": "{\"texto\":\"¡Este sábado te esperamos en el mercadillo de la plaza con libros usados y ropa vintage!\"}",
+      "expected": {
+        "prompt_level_strict_acc": false,
+        "inst_level_strict_acc": [
+          true,
+          false
+        ],
+        "prompt_level_loose_acc": false,
+        "inst_level_loose_acc": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "case": "linea_extra",
+      "response": "Acá va la publicación.\n{\"texto\":\"¡Este sábado te esperamos en la plaza con libros usados y ropa vintage!\"}",
+      "expected": {
+        "prompt_level_strict_acc": false,
+        "inst_level_strict_acc": [
+          false,
+          true
+        ],
+        "prompt_level_loose_acc": true,
+        "inst_level_loose_acc": [
+          true,
+          true
+        ]
+      }
+    }
+  ]
+}
