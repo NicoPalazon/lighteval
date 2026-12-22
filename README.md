@@ -1,10 +1,12 @@
 # Spanish IFEval for Lighteval
 
-[Español](README.es.md) · [Native task](https://github.com/NicoPalazon/lighteval/blob/8cd2ecc58449d9b676a7fac761b094e798afa7ed/src/lighteval/tasks/multilingual/tasks/ifeval_es.py) · [CPU validation](docs/native-validation.md) · [Machine-readable results](docs/native-results.json)
+[Español](README.es.md) · [Native task](https://github.com/NicoPalazon/lighteval/blob/a46f1975df64ab7a004246277b14b67f9cccee08/src/lighteval/tasks/multilingual/tasks/ifeval_es.py) · [C5 validation](docs/c5-validation.md) · [C5 results](docs/c5-results.json) · [C4 baseline](docs/native-validation.md)
 
 Evaluate Spanish instruction following with [BSC-LT/IFEval_es](https://huggingface.co/datasets/BSC-LT/IFEval_es/tree/9d595fc42ac6df86998633aaa79c2ab17dfb1851). The test split has **541 prompts, 834 instruction occurrences and 25 instruction types**. Each prompt has one or more rules, such as a limit on uppercase words or a requirement to return valid JSON.
 
-The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/codex/ifeval-es) registers `ifeval-es` as a built-in multilingual task. This separate `codex/c4-validation` branch preserves the prototype history, the reference wrapper and the comparison tools. The native implementation is on the fork branch and has not been merged upstream.
+The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) registers `ifeval-es` as a built-in multilingual task. This separate `codex/c4-validation` branch preserves the prototype history, the reference wrapper and the comparison tools. The native implementation is on the fork branch and has not been merged upstream.
+
+The installation commands below pin the C5 implementation. To compare the scores with EleutherAI, follow the [CPU validation instructions](docs/c5-validation.md#reproduction).
 
 ## Inspect the native task
 
@@ -13,7 +15,7 @@ From a fresh Python 3.11 environment with [uv](https://github.com/astral-sh/uv),
 ```bash
 git clone --branch codex/ifeval-es https://github.com/NicoPalazon/lighteval.git lighteval-es
 cd lighteval-es
-git checkout 8cd2ecc58449d9b676a7fac761b094e798afa7ed
+git checkout a46f1975df64ab7a004246277b14b67f9cccee08
 uv venv --python 3.11
 source .venv/bin/activate
 export CUDA_VISIBLE_DEVICES="" ACCELERATE_USE_CPU=true
@@ -61,9 +63,9 @@ The [three-way comparison](verify_native.py) uses the same fixed texts and synch
 
 | Evidence | Scope |
 |---|---|
-| [Native report](docs/native-results.json) | All 541 rows × 10 texts, 8,340 instruction occurrences, code hashes, aggregates and edge cases |
-| [Native unit tests](https://github.com/NicoPalazon/lighteval/blob/8cd2ecc58449d9b676a7fac761b094e798afa7ed/tests/unit/tasks/test_ifeval_es.py) | Passing and failing examples for each of the 25 types, scoring order, registry and isolation |
-| [spaCy measurements](docs/spacy-results.json) | 5,535 calls before and 3,029 after caching within a response, with identical score hashes |
+| [C5 report](docs/c5-results.json) | All 541 rows × 10 texts, 8,340 instruction occurrences, code hashes, aggregates and edge cases |
+| [Native unit tests](https://github.com/NicoPalazon/lighteval/blob/a46f1975df64ab7a004246277b14b67f9cccee08/tests/unit/tasks/test_ifeval_es.py) | Passing and failing examples for each of the 25 types, scoring order, registry and isolation |
+| [C4 spaCy measurements](docs/spacy-results.json) | 5,535 calls before and 3,029 after caching within a response, with identical score hashes |
 | [Compatibility checks](tests/test_b3_compat.py) | Response preprocessing, aggregation, native metrics and the Inspect AI adapter |
 | [Reference examples](tests/referencia.json) | Three hand-written responses to prompt 2395 with expected per-rule results |
 | [Original prototype audit](docs/auditoria_b3.md) · [follow-up](docs/robustez_b3.md) | Historical diagnostics, remediation, and controlled English/French comparisons in Spanish |
@@ -76,7 +78,7 @@ HF_HUB_OFFLINE=1 python -m pytest -q
 HF_HUB_OFFLINE=1 python auditar_b3.py
 ```
 
-[Reproduce the native comparison](docs/native-validation.md) in a separate environment. Registering the reference wrapper as a custom task alongside the native task would cause a name collision. The comparison script loads the native task via the registry and calls the reference wrapper directly.
+[Reproduce the native comparison](docs/c5-validation.md#reproduction) in a separate environment. Registering the reference wrapper as a custom task alongside the native task would cause a name collision. The comparison script loads the native task via the registry and calls EleutherAI directly for the main comparison.
 
 ## Implementation history
 
@@ -86,14 +88,14 @@ HF_HUB_OFFLINE=1 python auditar_b3.py
 | [B1](ifeval_es_b1.py) | `ifeval-es-b1` | 213 prompts | 12 compatible Lighteval checkers |
 | [B2](ifeval_es_b2.py) | `ifeval-es-b2` | 365 prompts | B1 plus [seven adaptations](instructions_es.py) |
 | [B3](ifeval_es_b3.py) | `ifeval-es-b3` | 541 prompts | 17 B2 classes, two extended classes and [six Spanish rules](instructions_es_b3.py) |
-| [Native](https://github.com/NicoPalazon/lighteval/tree/8cd2ecc58449d9b676a7fac761b094e798afa7ed) | `ifeval-es` | 541 prompts | Consolidated implementation in the fork |
+| [Native](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) | `ifeval-es` | 541 prompts | Consolidated implementation in the fork |
 
 B1 and B2 only include prompts for which every instruction is supported. Compare aggregate results only on identical inputs. The [Spanish rule guide](docs/reglas.md) describes all 25 checkers. The [design notes](docs/diseno-c1.md) explain the choice of a separate Spanish scoring loop.
 
 ## Reproducibility and limits
 
 - The native scorer runs all strict checks before building fresh checkers for loose scoring. On rows 1122 and 1129, the reference replaces nonalphabetic letters with random letters. Reusing one checker across both passes can change the score.
-- When no language seed is supplied, B3 and the fork use a private seed of 0. The unseeded reference can vary. The controlled comparison sets identical seeds explicitly.
+- The C5 native task, English and French IFEval and the Spanish reference use the caller’s language detection settings. Without a seed, results can vary. B3 and the pinned C4 baseline use a private seed of 0 when none is supplied. The controlled comparison sets identical seeds explicitly.
 - The native task uses the same JSON checker as English and French. Both the reference and native scorer can raise `RecursionError` at extreme depths. Only the B3 prototype retains the iterative fallback.
 - The detector has no profiles for Galician, Basque or Serbian. The [validation notes](docs/native-validation.md) document the three affected prompts and the behavior of undetectable text.
 - Only word count, uppercase-word count and sentence count load spaCy. A missing model is an installation error.

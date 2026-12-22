@@ -1,8 +1,8 @@
 # IFEval en español · Tarea local para Lighteval
 
-[English](README.md) · [Integración nativa en el fork](https://github.com/NicoPalazon/lighteval/tree/codex/ifeval-es) · [Resultados de C4](docs/native-validation.md)
+[English](README.md) · [Integración nativa en el fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) · [Resultados de C4](docs/native-validation.md) · [Comparación de C5](docs/c5-validation.md)
 
-La rama `codex/c4-validation` conserva el historial de los prototipos. La tarea nativa vive en `codex/ifeval-es`. En C4 volvimos a usar el verificador JSON compartido en la tarea nativa. Solo B3 mantiene la alternativa para JSON con anidamiento extremo.
+La rama `codex/c4-validation` conserva el historial de los prototipos. La tarea nativa vive en `codex/ifeval-es`. En C4 volvimos a usar el verificador JSON compartido en la tarea nativa. Solo B3 mantiene la alternativa para JSON con anidamiento extremo. En C5 la tarea nativa usa la configuración de idioma de quien la ejecuta, igual que inglés y francés.
 
 Las cuatro tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
 

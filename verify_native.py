@@ -91,7 +91,7 @@ def compare(rows, task):
 
 
 def directed_checks(rows, task, test_path):
-    from langdetect import detect
+    from langdetect import PROFILES_DIRECTORY, detect
     from lm_eval.tasks.ifeval.multilingual.utils import process_results
 
     configs = {**TASKS, "native": task.config}
@@ -147,7 +147,10 @@ def directed_checks(rows, task, test_path):
         for rule, params in zip(row["instruction_id_list"], row["kwargs"], strict=True)
         if rule == "es:language:response_language"
     }
-    languages = set(instructions_es._default_language_factory().get_lang_list())
+    # Inspect the installed profiles independently of the implementation under test.
+    factory = DetectorFactory()
+    factory.load_profile(PROFILES_DIRECTORY)
+    languages = set(factory.get_lang_list())
     assert targets - languages == {"gl", "eu", "sr"}
     probes = {
         3063: (

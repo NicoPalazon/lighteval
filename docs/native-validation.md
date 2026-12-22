@@ -1,4 +1,6 @@
-# Native Spanish IFEval validation
+# Native Spanish IFEval validation (C4 baseline)
+
+For the subsequent changes to language detection and optional model tests, see the [C5 comparison](c5-validation.md).
 
 [English README](../README.md) · [Machine-readable report](native-results.json) · [Native implementation](https://github.com/NicoPalazon/lighteval/tree/8cd2ecc58449d9b676a7fac761b094e798afa7ed) · [Native tests](https://github.com/NicoPalazon/lighteval/blob/8cd2ecc58449d9b676a7fac761b094e798afa7ed/tests/unit/tasks/test_ifeval_es.py)
 
