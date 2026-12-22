@@ -2,10 +2,12 @@
 
 import json
 import random
+import runpy
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from statistics import mean
 from unittest.mock import patch
 
 from langdetect import DetectorFactory
@@ -26,6 +28,11 @@ from ifeval_es import DATASET_REVISION
 
 
 def compare(rows, task):
+    from lm_eval.tasks.ifeval.multilingual.utils import (
+        agg_inst_level_acc,
+        process_results,
+    )
+
     configs = {**TASKS, "native": task.config}
     results = {name: [] for name in configs}
     coverage = Counter()
@@ -40,7 +47,11 @@ def compare(rows, task):
             for name, config in configs.items():
                 random.seed(10000 * i + row["key"])
                 DetectorFactory.seed = i % 3
-                result = score(config, row, response)
+                result = (
+                    process_results(row, [response.final_text[0]])
+                    if name == "A"
+                    else score(config, row, response)
+                )
                 results[name].append(result)
                 states[name] = random.getstate()
                 if result != results["A"][-1] or states[name] != states["A"]:
@@ -52,6 +63,14 @@ def compare(rows, task):
 
     aggregates = {}
     for name, scores in results.items():
+        if name == "A":
+            aggregates[name] = {
+                key: (agg_inst_level_acc if key.startswith("inst_") else mean)(
+                    [item[key] for item in scores]
+                )
+                for key in scores[0]
+            }
+            continue
         functions = (
             task.aggregation()
             if name == "native"
@@ -71,6 +90,108 @@ def compare(rows, task):
     }
 
 
+def directed_checks(rows, task, test_path):
+    from langdetect import detect
+    from lm_eval.tasks.ifeval.multilingual.utils import process_results
+
+    configs = {**TASKS, "native": task.config}
+    by_key = {row["key"]: row for row in rows}
+    DetectorFactory.seed = 0
+
+    def sequence(examples, seed):
+        outputs = {}
+        for name, config in configs.items():
+            random.seed(seed)
+            results = [
+                process_results(row, [text])
+                if name == "A"
+                else score(config, row, ModelResponse(text=[text]))
+                for row, text in examples
+            ]
+            outputs[name] = (results, random.getstate())
+        assert outputs["A"] == outputs["B3"] == outputs["native"], (seed, examples)
+        return outputs["A"][0]
+
+    # Read the same examples used by the native tests in the pinned checkout.
+    cases = runpy.run_path(str(test_path))["CASES"]
+    assert {"es:" + suffix for suffix in cases} == set(
+        instructions_es.INSTRUCTION_DICT_ES
+    )
+    for suffix, (params, good, bad) in cases.items():
+        row = {
+            "key": 1,
+            "prompt": "Prueba",
+            "instruction_id_list": ["es:" + suffix],
+            "kwargs": [params],
+        }
+        for text, expected in ((good, True), (bad, False)):
+            (result,) = sequence([(row, text)], 0)
+            assert result["inst_level_strict_acc"] == [expected], suffix
+
+    keys = [1000, 1005, 1021, 1122, 1129, 1040, 1019, 2395]
+    shuffled = keys.copy()
+    random.Random(87).shuffle(shuffled)
+    for order in (keys, shuffled, keys[::-1]):
+        for seed in (0, 1, 42):
+            sequence(
+                [
+                    (by_key[k], "yyyyyy" if k in (1122, 1129) else "la plaza")
+                    for k in order
+                ],
+                seed,
+            )
+
+    targets = {
+        params["language"]
+        for row in rows
+        for rule, params in zip(row["instruction_id_list"], row["kwargs"], strict=True)
+        if rule == "es:language:response_language"
+    }
+    languages = set(instructions_es._default_language_factory().get_lang_list())
+    assert targets - languages == {"gl", "eu", "sr"}
+    probes = {
+        3063: (
+            "gl",
+            "Gústame moito pasear pola beira do mar cando vai bo tempo e os meus amigos veñen comigo.",
+        ),
+        3191: (
+            "eu",
+            "Egun on, gaur eguraldi ona egiten du eta lagunekin mendira joango gara.",
+        ),
+        3335: (
+            "sr",
+            "Данас је диван дан и желим да идем у шетњу са својим пријатељима.",
+        ),
+    }
+    observed = {}
+    for key, (language, text) in probes.items():
+        row = by_key[key]
+        idx = row["instruction_id_list"].index("es:language:response_language")
+        assert row["kwargs"][idx]["language"] == language
+        normal, digits = sequence([(row, text), (row, "12345")], 0)
+        assert (
+            not normal["inst_level_strict_acc"][idx]
+            and digits["inst_level_strict_acc"][idx]
+        )
+        observed[key] = {
+            "requested": language,
+            "detected": detect(text),
+            "strict_language_check": False,
+            "digits_only": True,
+        }
+    return {
+        "positive_and_negative_cases_matched": 2 * len(cases),
+        "order_checks": {
+            "sequences": 9,
+            "responses_per_sequence": len(keys),
+            "final_random_state_matched": True,
+        },
+        "target_languages": len(targets),
+        "installed_profiles": len(languages),
+        "missing_profiles": observed,
+    }
+
+
 def edge_cases(rows, task):
     # Reuse the existing two-way audit with the native config in the candidate slot.
     by_key = {row["key"]: row for row in rows}
@@ -85,14 +206,16 @@ def edge_cases(rows, task):
     pairs = sum(sum(counts.values()) for counts in seeded.values())
     assert pairs == 96
     checks = depths["casos_A_B3"]
-    assert all(key.endswith(" / pasa") for key in checks)
+    assert checks["pasa / pasa"] >= 2 and checks["RecursionError / RecursionError"] > 0
+    assert all(set(key.split(" / ")) <= {"pasa", "RecursionError"} for key in checks)
     assert sum(checks.values()) == 100
     return {
         "omissions_matching_scores": accepted,
         "omissions_rejected_by_both": rejected,
         "matching_seeded_pairs": pairs,
-        "valid_json_depths_accepted": sum(checks.values()),
-        "reference_recursion_errors": checks.get("RecursionError / pasa", 0),
+        "json_depths_reference_vs_native": checks,
+        "json_depths_with_different_outcomes": depths["profundidades_distintas"],
+        "recursion_limit": depths["limite"],
     }
 
 
@@ -141,6 +264,9 @@ def main():
             )
         },
         "fixed_texts": list(CORPUS),
+        "directed_checks": directed_checks(
+            rows, task, path.parents[2] / "tests/unit/tasks/test_ifeval_es.py"
+        ),
         **compare(rows, task),
         "native_vs_reference_edge_cases": edge_cases(rows, task),
     }

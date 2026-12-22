@@ -30,13 +30,17 @@ def _default_language_factory():
 
 
 def matches_language(text: str, language: str) -> bool:
+    from langdetect.lang_detect_exception import ErrorCode
+
     try:
         if langdetect.DetectorFactory.seed is not None:
             return langdetect.detect(text) == language
         detector = _default_language_factory().create()
         detector.append(text)
         return detector.detect() == language
-    except langdetect.LangDetectException:
+    except langdetect.LangDetectException as exc:
+        if exc.code != ErrorCode.CantDetectError:
+            raise
         # Ante texto indetectable se acepta el idioma o se segmenta en español.
         return True
 

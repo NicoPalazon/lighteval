@@ -1,10 +1,10 @@
 # Spanish IFEval for Lighteval
 
-[Español](README.es.md) · [Native task](https://github.com/NicoPalazon/lighteval/blob/59a6456c35619cceb4f35d12460266cc083aba36/src/lighteval/tasks/multilingual/tasks/ifeval_es.py) · [CPU validation](docs/native-validation.md) · [Machine-readable results](docs/native-results.json)
+[Español](README.es.md) · [Native task](https://github.com/NicoPalazon/lighteval/blob/8cd2ecc58449d9b676a7fac761b094e798afa7ed/src/lighteval/tasks/multilingual/tasks/ifeval_es.py) · [CPU validation](docs/native-validation.md) · [Machine-readable results](docs/native-results.json)
 
 Evaluate Spanish instruction following with [BSC-LT/IFEval_es](https://huggingface.co/datasets/BSC-LT/IFEval_es/tree/9d595fc42ac6df86998633aaa79c2ab17dfb1851). The test split has **541 prompts, 834 instruction occurrences and 25 instruction types**. Each prompt has one or more rules, such as a limit on uppercase words or a requirement to return valid JSON.
 
-The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/codex/ifeval-es) registers `ifeval-es` as a built-in multilingual task. This repository contains the independent reference wrapper, development tasks and comparison tools. The native implementation is on the fork branch and has not been merged upstream.
+The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/codex/ifeval-es) registers `ifeval-es` as a built-in multilingual task. This separate `codex/c4-validation` branch preserves the prototype history, the reference wrapper and the comparison tools. The native implementation is on the fork branch and has not been merged upstream.
 
 ## Inspect the native task
 
@@ -13,15 +13,16 @@ From a fresh Python 3.11 environment with [uv](https://github.com/astral-sh/uv),
 ```bash
 git clone --branch codex/ifeval-es https://github.com/NicoPalazon/lighteval.git lighteval-es
 cd lighteval-es
-git checkout 59a6456c35619cceb4f35d12460266cc083aba36
+git checkout 8cd2ecc58449d9b676a7fac761b094e798afa7ed
 uv venv --python 3.11
 source .venv/bin/activate
 export CUDA_VISIBLE_DEVICES="" ACCELERATE_USE_CPU=true
 uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
-uv pip install -e '.[multilingual,extended_tasks]' 'torch==2.10.0+cpu' 'spacy==3.8.21'
+uv pip install -e '.[multilingual,extended_tasks]' 'langcodes[data]' 'torch==2.10.0+cpu' 'spacy==3.8.21'
 for model in es_core_news_sm xx_sent_ud_sm; do
   uv pip install "https://github.com/explosion/spacy-models/releases/download/${model}-3.8.0/${model}-3.8.0-py3-none-any.whl"
 done
+python -c 'from lighteval.tasks.tasks.ifeval.instructions_es import load_pipeline; load_pipeline("es_core_news_sm"); load_pipeline("xx_sent_ud_sm")'
 lighteval tasks inspect ifeval-es --load-multilingual --num-samples 1
 ```
 
@@ -29,9 +30,11 @@ The last command displays one dataset row. It does not generate or score a respo
 
 ## Score a hand-written response
 
-To explore the rules without running a generative model, use this repository's standalone B3 task. Start a new shell at the root of this repository. You need Bash, Git, uv, curl, tar and sha256sum. If you already have a Lighteval checkout containing [the base commit](https://github.com/huggingface/lighteval/tree/b97a6533bec22c4184b88526366fdf5d73d502c9), pass its path to `preparar.sh` and skip the clone.
+To explore the rules without running a generative model, use this repository's standalone B3 task. Start a new shell in an empty working directory. Skip the first two commands if you already have the validation branch checked out. You need Bash, Git, uv, curl, tar and sha256sum. If you already have a Lighteval checkout containing [the base commit](https://github.com/huggingface/lighteval/tree/b97a6533bec22c4184b88526366fdf5d73d502c9), pass its path to `preparar.sh` and skip the upstream clone.
 
 ```bash
+git clone --single-branch --branch codex/c4-validation https://github.com/NicoPalazon/lighteval.git ifeval-validation
+cd ifeval-validation
 git clone https://github.com/huggingface/lighteval.git ../lighteval
 bash preparar.sh ../lighteval
 source ./cpu.sh
@@ -59,7 +62,8 @@ The [three-way comparison](verify_native.py) uses the same fixed texts and synch
 | Evidence | Scope |
 |---|---|
 | [Native report](docs/native-results.json) | All 541 rows × 10 texts, 8,340 instruction occurrences, code hashes, aggregates and edge cases |
-| [Native unit tests](https://github.com/NicoPalazon/lighteval/blob/59a6456c35619cceb4f35d12460266cc083aba36/tests/unit/tasks/test_ifeval_es.py) | Passing and failing examples for each of the 25 types, scoring order, registry and isolation |
+| [Native unit tests](https://github.com/NicoPalazon/lighteval/blob/8cd2ecc58449d9b676a7fac761b094e798afa7ed/tests/unit/tasks/test_ifeval_es.py) | Passing and failing examples for each of the 25 types, scoring order, registry and isolation |
+| [spaCy measurements](docs/spacy-results.json) | 5,535 calls before and 3,029 after caching within a response, with identical score hashes |
 | [Compatibility checks](tests/test_b3_compat.py) | Response preprocessing, aggregation, native metrics and the Inspect AI adapter |
 | [Reference examples](tests/referencia.json) | Three hand-written responses to prompt 2395 with expected per-rule results |
 | [Original prototype audit](docs/auditoria_b3.md) · [follow-up](docs/robustez_b3.md) | Historical diagnostics, remediation, and controlled English/French comparisons in Spanish |
@@ -82,7 +86,7 @@ HF_HUB_OFFLINE=1 python auditar_b3.py
 | [B1](ifeval_es_b1.py) | `ifeval-es-b1` | 213 prompts | 12 compatible Lighteval checkers |
 | [B2](ifeval_es_b2.py) | `ifeval-es-b2` | 365 prompts | B1 plus [seven adaptations](instructions_es.py) |
 | [B3](ifeval_es_b3.py) | `ifeval-es-b3` | 541 prompts | 17 B2 classes, two extended classes and [six Spanish rules](instructions_es_b3.py) |
-| [Native](https://github.com/NicoPalazon/lighteval/tree/59a6456c35619cceb4f35d12460266cc083aba36) | `ifeval-es` | 541 prompts | Consolidated implementation in the fork |
+| [Native](https://github.com/NicoPalazon/lighteval/tree/8cd2ecc58449d9b676a7fac761b094e798afa7ed) | `ifeval-es` | 541 prompts | Consolidated implementation in the fork |
 
 B1 and B2 only include prompts for which every instruction is supported. Compare aggregate results only on identical inputs. The [Spanish rule guide](docs/reglas.md) describes all 25 checkers. The [design notes](docs/diseno-c1.md) explain the choice of a separate Spanish scoring loop.
 
@@ -90,7 +94,8 @@ B1 and B2 only include prompts for which every instruction is supported. Compare
 
 - The native scorer runs all strict checks before building fresh checkers for loose scoring. On rows 1122 and 1129, the reference replaces nonalphabetic letters with random letters. Reusing one checker across both passes can change the score.
 - When no language seed is supplied, B3 and the fork use a private seed of 0. The unseeded reference can vary. The controlled comparison sets identical seeds explicitly.
-- The Spanish JSON checker delegates to Lighteval and only falls back to iterative parsing after a recursion error. At extreme depth the reference can raise an exception. The fallback may reject nonstandard JSON extensions.
+- The native task uses the same JSON checker as English and French. Both the reference and native scorer can raise `RecursionError` at extreme depths. Only the B3 prototype retains the iterative fallback.
+- The detector has no profiles for Galician, Basque or Serbian. The [validation notes](docs/native-validation.md) document the three affected prompts and the behavior of undetectable text.
 - Only word count, uppercase-word count and sentence count load spaCy. A missing model is an installation error.
 
 ## Sources and attribution

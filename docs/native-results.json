@@ -5,9 +5,9 @@
   "registered_without_custom_tasks": true,
   "spacy_pipelines_loaded_during_registration_and_formatting": 0,
   "source_sha256": {
-    "multilingual/tasks/ifeval_es.py": "7eba4128d6c9ef2ef76c9b1bd43278a49d4af36d92cf1ee9b639cf531d5847e3",
-    "tasks/ifeval/instructions_es.py": "cb88b0922595871fa143252b55bacda5664fd0989df4adfb9a78ebfde5d18dd4",
-    "tasks/ifeval/scoring_es.py": "c5bfa25c2828aed6bae4f7b6af238a53ca51bfad1d7ecfe7dfa138abda3c48e0"
+    "multilingual/tasks/ifeval_es.py": "34a098e60538949ed44f25f879ce5fb9270068c1346ff504bee7a8e004a547d8",
+    "tasks/ifeval/instructions_es.py": "c89862c6f74f3f0823ec184046f3dbccfa3b3a49730ea711df7646a14ac37c39",
+    "tasks/ifeval/scoring_es.py": "fea1294483c0a6e9707b9fd779860b2d6d56e7fddd0690f78c056c4853738423"
   },
   "versions": {
     "lighteval": "0.13.1.dev0",
@@ -29,6 +29,36 @@
     "separadores",
     "posdata"
   ],
+  "directed_checks": {
+    "positive_and_negative_cases_matched": 50,
+    "order_checks": {
+      "sequences": 9,
+      "responses_per_sequence": 8,
+      "final_random_state_matched": true
+    },
+    "target_languages": 24,
+    "installed_profiles": 55,
+    "missing_profiles": {
+      "3063": {
+        "requested": "gl",
+        "detected": "pt",
+        "strict_language_check": false,
+        "digits_only": true
+      },
+      "3191": {
+        "requested": "eu",
+        "detected": "id",
+        "strict_language_check": false,
+        "digits_only": true
+      },
+      "3335": {
+        "requested": "sr",
+        "detected": "mk",
+        "strict_language_check": false,
+        "digits_only": true
+      }
+    }
+  },
   "comparisons": 5410,
   "instruction_occurrences": 8340,
   "coverage": {
@@ -83,7 +113,15 @@
     "omissions_matching_scores": 806,
     "omissions_rejected_by_both": 86,
     "matching_seeded_pairs": 96,
-    "valid_json_depths_accepted": 100,
-    "reference_recursion_errors": 18
+    "json_depths_reference_vs_native": {
+      "pasa / pasa": 80,
+      "pasa / RecursionError": 2,
+      "RecursionError / RecursionError": 18
+    },
+    "json_depths_with_different_outcomes": [
+      982,
+      983
+    ],
+    "recursion_limit": 1000
   }
 }

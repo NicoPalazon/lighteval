@@ -1,0 +1,26 @@
+{
+  "before": {
+    "commit": "59a6456c35619cceb4f35d12460266cc083aba36",
+    "source": "cb88b0922595871fa143252b55bacda5664fd0989df4adfb9a78ebfde5d18dd4",
+    "cases": 5410,
+    "calls": {
+      "es": 4591,
+      "xx": 944
+    },
+    "total_calls": 5535,
+    "output_sha256": "5d5a2d27e45b43751c21af2f616f3f5e26a7230972e65f97c3291509e48e0234",
+    "cpu_seconds": 23.91
+  },
+  "after": {
+    "commit": "8cd2ecc58449d9b676a7fac761b094e798afa7ed",
+    "source": "c89862c6f74f3f0823ec184046f3dbccfa3b3a49730ea711df7646a14ac37c39",
+    "cases": 5410,
+    "calls": {
+      "es": 2531,
+      "xx": 498
+    },
+    "total_calls": 3029,
+    "output_sha256": "5d5a2d27e45b43751c21af2f616f3f5e26a7230972e65f97c3291509e48e0234",
+    "cpu_seconds": 20.48
+  }
+}

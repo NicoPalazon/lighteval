@@ -1,6 +1,6 @@
 # C1 · IFEval en español para Lighteval
 
-**Diseño original de C1.** La implementación posterior está en el [fork](https://github.com/NicoPalazon/lighteval/tree/59a6456c35619cceb4f35d12460266cc083aba36). Ver [resultados de C3](native-validation.md). Base verificada en [Lighteval b97a6533](https://github.com/huggingface/lighteval/tree/b97a6533bec22c4184b88526366fdf5d73d502c9), B3 local `4afa946` y [EleutherAI 65a25f43](https://github.com/EleutherAI/lm-evaluation-harness/tree/65a25f43a712bceced763bcb2a1e31e16936253f/lm_eval/tasks/ifeval/multilingual).
+**Diseño original de C1.** En C4 la tarea nativa reutiliza el verificador JSON común. La propuesta de agregar `ijson` al paquete quedó descartada. La implementación posterior está en el [fork](https://github.com/NicoPalazon/lighteval/tree/8cd2ecc58449d9b676a7fac761b094e798afa7ed). Ver [resultados de C4](native-validation.md). Base verificada en [Lighteval b97a6533](https://github.com/huggingface/lighteval/tree/b97a6533bec22c4184b88526366fdf5d73d502c9), B3 local `4afa946` y [EleutherAI 65a25f43](https://github.com/EleutherAI/lm-evaluation-harness/tree/65a25f43a712bceced763bcb2a1e31e16936253f/lm_eval/tasks/ifeval/multilingual).
 
 **Objetivo** · Elegir `ifeval-es` desde el registro multilingüe, conservar las 541 consignas de [BSC-LT/IFEval_es](https://huggingface.co/datasets/BSC-LT/IFEval_es/tree/9d595fc42ac6df86998633aaa79c2ab17dfb1851) y comprobar la corrección contra A. A y B3 quedan como controles externos al paquete.
 
