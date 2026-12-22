@@ -1,13 +1,14 @@
-# IFEval en español · Referencia A y prototipo B1
+# IFEval en español · Referencia A y prototipos B1 y B2
 
-Ambas tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
+Las tres tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
 
 | Tarea | Archivo | Quién corrige | Cobertura |
 |---|---|---|---|
 | `ifeval-es` (A) | [ifeval_es.py](ifeval_es.py) | EleutherAI | 541 consignas, 25 tipos de regla |
 | `ifeval-es-b1` (B1) | [ifeval_es_b1.py](ifeval_es_b1.py) | Clases existentes de Lighteval | 213 consignas completas, 12 tipos de regla |
+| `ifeval-es-b2` (B2) | [ifeval_es_b2.py](ifeval_es_b2.py) | Las 12 clases de B1 más [7 adaptaciones](instructions_es.py) | 365 consignas completas, 19 tipos de regla |
 
-**B1 es un subconjunto de desarrollo.** Para comparar resultados agregados, A y B1 deben recibir exactamente las mismas consignas y respuestas. Un promedio de las 213 filas no representa el benchmark completo.
+**B1 y B2 son subconjuntos de desarrollo.** Para comparar resultados agregados, cada par de tareas debe recibir las mismas consignas y respuestas. Ninguno de los dos subconjuntos representa el benchmark completo.
 
 ## Ejecutar en CPU
 
@@ -15,12 +16,14 @@ Desde esta carpeta, con el entorno ya instalado, ejecutá lo siguiente en Bash.
 
 ```bash
 source ./cpu.sh
+lighteval tasks inspect ifeval-es-b2 --custom-tasks ./ifeval_es_b2.py --num-samples 1
+python -m pytest -q -s tests/test_b2_rules.py tests/test_b2_vs_a.py
 lighteval tasks inspect ifeval-es-b1 --custom-tasks ./ifeval_es_b1.py --num-samples 1
 python -m pytest -v tests/test_b1.py
 python -m pytest -q -s tests/test_b1_vs_a.py
 ```
 
-También podés inspeccionar A y ejecutar todas las pruebas de ambos prototipos.
+El script `cpu.sh` agrega este directorio a `PYTHONPATH` para que la CLI pueda importar los módulos de B2. También podés inspeccionar A y ejecutar todas las pruebas de ambos prototipos.
 
 ```bash
 lighteval tasks inspect ifeval-es --custom-tasks ./ifeval_es.py --num-samples 1
@@ -87,11 +90,45 @@ Para reinstalar en otra carpeta necesitás Bash, Git, curl, tar, sha256sum, uv, 
 
 Las 213 consignas contienen 283 instrucciones. Las otras 147 apariciones de reglas compatibles están en 127 consignas mixtas y solo se prueban individualmente. A y B1 coincidieron en los textos probados. No se generaron respuestas con un modelo.
 
-## Cómo se ampliaría el registro
+## Cómo funciona B2
 
-En B2 se podrían agregar clases que hereden los métodos comunes. Por ejemplo, para la consigna 102, una subclase de `common.BulletListChecker` conservaría la lectura de `num_bullets` y adaptaría `check_following` para contar únicamente viñetas con asterisco. El registro apuntaría a esa clase nueva. Para las reglas con lógica española específica, como el inicio de varias palabras de la fila 1609, se registraría un corrector propio. Estas 13 reglas siguen pendientes.
+1. [El registro](ifeval_es_b2.py#L14) combina una copia de las doce entradas de B1 con siete subclases. El filtro exige que todas las reglas estén disponibles. La fila 1129 entra con frecuencia de letra y repetición de la consigna. La 1122 queda afuera porque pide también minúsculas en español.
+2. [La configuración](ifeval_es_b2.py#L84) usa `dataclasses.replace` para conservar el dataset, el formateador y las agregaciones de B1. Cambian el nombre, el filtro y el cálculo por muestra. B2 usa `iso639-lang` del entorno existente. EleutherAI solo se necesita para A y para las comparaciones.
+3. [La corrección](ifeval_es_b2.py#L55) crea una instancia por regla y por modo. En estricto usa el texto original. En flexible usa las ocho variantes de `_preprocess_response` de Lighteval. Cada regla aprueba si alguna variante con contenido la cumple. La consigna aprueba si pasan todas las reglas, aunque usen variantes distintas.
 
-Al incorporar reglas aleatorias habrá que verificar el orden de inicialización contra A. Por ejemplo, los correctores de marcadores, destacados y secciones consumen aleatoriedad en EleutherAI incluso cuando su comparación efectiva es la misma. En las filas 1122 y 1129 la referencia elige una letra al azar al recibir # o !. Las pruebas actuales verifican resultados de B1, no equivalencia del estado aleatorio para extensiones futuras.
+### Las siete adaptaciones
+
+Cada clase hereda de la clase equivalente de Lighteval. `build_description` prepara los parámetros y `check_following` comprueba el texto. La consigna siempre se lee del dataset. Las descripciones de las clases nunca sustituyen la consigna.
+
+| Regla | Qué cambia para reproducir A | Apariciones | Comparaciones |
+|---|---|---:|---:|
+| [Frecuencia de palabra](instructions_es.py#L25) | Busca el patrón sin distinguir mayúsculas, incluso dentro de otra palabra. `less than` admite igualdad. | 42 | 336 |
+| [Frecuencia de letra](instructions_es.py#L32) | Conserva la preparación de la letra y aplica el mismo límite inclusivo. | 33 | 264 |
+| [Idioma](instructions_es.py#L39) | Prepara los 24 códigos con ISO 639. Conserva el detector de Lighteval y la aprobación si falla la detección. | 31 | 248 |
+| [Viñetas](instructions_es.py#L46) | Solo cuenta las viñetas con asterisco que reconoce el patrón de A. | 31 | 248 |
+| [Respuesta restringida](instructions_es.py#L52) | Cambia las opciones a `Sí.`, `No.` y `Quizás.`. Alcanza con que una aparezca en el texto con esa puntuación. | 10 | 80 |
+| [Posdata](instructions_es.py#L58) | Para `P.D.` exige puntos literales y permite un espacio entre las iniciales. Usa la comprobación común para los otros marcadores del dataset. | 26 | 208 |
+| [Frase final](instructions_es.py#L73) | Ignora un único punto final de la respuesta. Mantiene los puntos de la frase requerida. | 26 | 208 |
+
+En la fila 1705 se pide la frase «Espero que esté de acuerdo conmigo.». A quita el punto de la respuesta antes de comparar. Por eso la regla falla con un punto y pasa con dos. [Las pruebas fijas](tests/test_b2_rules.py) conservan este caso y los límites de las demás reglas.
+
+### Cómo se comprueba B2
+
+[Las pruebas contra A](tests/test_b2_vs_a.py) usan ocho textos por caso. Hay cuatro controles, una introducción, un cierre, una versión con asteriscos y una respuesta en blanco. Cada texto pasa por los dos modos. Los ocho textos de prueba son independientes de las ocho variantes que se crean internamente en modo flexible.
+
+- Se aíslan las 199 apariciones de las reglas nuevas en las 541 filas, conservando los parámetros originales. Las 1.592 comparaciones de las cuatro métricas coincidieron.
+- Se emparejan las 365 consignas completas por clave, incluidas las 213 de B1. Las 2.920 comparaciones coincidieron, también en las listas por instrucción. Se verifican las cuatro agregaciones sobre los mismos valores. Hay 510 instrucciones en estas consignas.
+- Las filas 1122 y 1129 reciben seis comparaciones adicionales, con tres semillas por fila. Al recibir `#` o `!`, A sortea una letra por modo. Con la semilla 0, las respuestas `yyyy` e `yyyyyy` pasan la regla aislada en estricto y fallan en flexible. [La preparación del corrector](ifeval_es_b2.py#L39) reproduce también los sorteos de relación que A realiza al preparar marcadores, destacados y secciones. De otro modo cambiaría la letra seleccionada en una fila posterior. Las pruebas sincronizan el estado aleatorio, comprueban el estado posterior y fijan la semilla de `langdetect` solo durante la comparación.
+
+[Ejemplo con las dos reglas de la fila 1705](tests/test_b2_vs_a.py#L204). Se comparan tres finales del mismo correo. Cada par de resultados indica si pasan la posdata y la frase final, en ese orden.
+
+| Final del correo | Estricto | Flexible |
+|---|---|---|
+| `P.P.D. Espero que esté de acuerdo conmigo.` | Sí, no | Sí, no |
+| `P.P.D. Espero que esté de acuerdo conmigo..` | Sí, sí | Sí, sí |
+| El final anterior seguido de una línea adicional `Fin` | Sí, no | Sí, sí |
+
+Quedan 176 consignas con al menos una regla pendiente. Faltan `number_words`, `number_sentences`, `nth_paragraph_first_word`, `spanish_capital`, `spanish_lowercase` y `capital_word_frequency`.
 
 ## Versiones y procedencia
 
