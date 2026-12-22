@@ -4,6 +4,8 @@
 
 The implementation preserves EleutherAI's Spanish scoring semantics under synchronized evaluation conditions in the cases tested. The comparison uses identical input text, instruction parameters, Python random state and language detection seeds. Known differences in detector defaults, setup errors and exceptional inputs are documented below. The test inputs are fixed responses. These results do not measure a generative model's performance.
 
+For the follow-up using 541 responses generated with Qwen3-4B, see [C6](c6-validation.md).
+
 ## What the existing languages do
 
 The [French contribution](https://github.com/huggingface/lighteval/pull/505) registers its own prompts and dataset. Its [configuration](https://github.com/huggingface/lighteval/blob/b97a6533bec22c4184b88526366fdf5d73d502c9/src/lighteval/tasks/multilingual/tasks/french.py#L81-L93) uses the same `ifeval_metrics` object as [English](https://github.com/huggingface/lighteval/blob/b97a6533bec22c4184b88526366fdf5d73d502c9/src/lighteval/tasks/tasks/ifeval/main.py). There is no French rule registry. We ran both configurations over the same 541 English rows and three fixed texts. All 1,623 results matched. The French dataset endpoint returned HTTP 401. These checks isolate scoring behavior and make no claim about coverage of French prompts.

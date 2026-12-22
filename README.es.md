@@ -1,8 +1,21 @@
 # IFEval en español · Tarea local para Lighteval
 
-[English](README.md) · [Integración nativa en el fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) · [Resultados de C4](docs/native-validation.md) · [Comparación de C5](docs/c5-validation.md)
+[English](README.md) · [Integración nativa en el fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) · [Resultados de C4](docs/native-validation.md) · [Comparación de C5](docs/c5-validation.md) · [C6 con Qwen3-4B](docs/c6-validation.md)
 
 La rama `codex/c4-validation` conserva el historial de los prototipos. La tarea nativa vive en `codex/ifeval-es`. En C4 volvimos a usar el verificador JSON compartido en la tarea nativa. Solo B3 mantiene la alternativa para JSON con anidamiento extremo. En C5 la tarea nativa usa la configuración de idioma de quien la ejecuta, igual que inglés y francés.
+
+## C6 con respuestas de Qwen3-4B
+
+Ejecutamos la tarea nativa en CUDA con el razonamiento extendido desactivado. Volvimos a corregir las mismas 541 respuestas en CPU con EleutherAI y la integración nativa. Al sincronizar las semillas y el orden, coincidieron las **2.750 decisiones** y las cuatro métricas. Las 20 respuestas que alcanzaron el límite de 1.280 tokens se incluyeron en los resultados.
+
+| Aciertos de Qwen | Estricto | Flexible |
+|---|---:|---:|
+| Consignas completas | 409/541 (75,60 %) | 422/541 (78,00 %) |
+| Instrucciones individuales | 692/834 (82,97 %) | 707/834 (84,77 %) |
+
+Podés comprobar los totales con `python tests/test_c6_results.py` sin instalar dependencias ni usar GPU. El [CSV](docs/c6-decisions.csv) conserva el orden de las reglas de cada consigna. Cada `P` indica que la regla pasó y cada `F` indica que falló. El [informe de C6](docs/c6-validation.md) explica el caso 1129, los límites de la comparación y cómo repetirla. Los textos generados quedan en la caché local.
+
+## Prototipos en CPU
 
 Las cuatro tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
 
