@@ -1,6 +1,7 @@
 """Contrato del IFEval original de Lighteval y su vía Inspect AI, con texto fijo."""
 
 import asyncio
+import os
 import random
 from pathlib import Path
 
@@ -17,7 +18,6 @@ from lighteval.tasks.registry import Registry
 from lighteval.tasks.tasks.ifeval import main as native
 
 import ifeval_es_b1 as b1
-import ifeval_es_b3 as b3
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def task():
     assert torch.version.cuda is None
+    if os.environ.get("IFEVAL_ES_NATIVE") == "1":
+        registry = Registry(tasks="ifeval-es", load_multilingual=True)
+        return registry.load_tasks()["ifeval-es|0"]
     registry = Registry(
         tasks="ifeval-es-b3", custom_tasks=str(ROOT / "ifeval_es_b3.py")
     )
@@ -91,7 +94,7 @@ def test_entrada_y_agregacion(task):
         }
     )
     for text in ("", "  ", "\n\n"):
-        result = b3.score_text(single, text)
+        (result,) = apply_metric([ModelResponse(text=[text])], [single], task.metrics)
         assert (
             result["inst_level_strict_acc"] == result["inst_level_loose_acc"] == [False]
         )

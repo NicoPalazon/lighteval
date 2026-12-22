@@ -1,0 +1,89 @@
+{
+  "dataset": "BSC-LT/IFEval_es",
+  "revision": "9d595fc42ac6df86998633aaa79c2ab17dfb1851",
+  "rows_checked": 541,
+  "registered_without_custom_tasks": true,
+  "spacy_pipelines_loaded_during_registration_and_formatting": 0,
+  "source_sha256": {
+    "multilingual/tasks/ifeval_es.py": "7eba4128d6c9ef2ef76c9b1bd43278a49d4af36d92cf1ee9b639cf531d5847e3",
+    "tasks/ifeval/instructions_es.py": "cb88b0922595871fa143252b55bacda5664fd0989df4adfb9a78ebfde5d18dd4",
+    "tasks/ifeval/scoring_es.py": "c5bfa25c2828aed6bae4f7b6af238a53ca51bfad1d7ecfe7dfa138abda3c48e0"
+  },
+  "versions": {
+    "lighteval": "0.13.1.dev0",
+    "lm-eval": "0.4.13",
+    "torch": "2.10.0+cpu",
+    "spacy": "3.8.21",
+    "langdetect": "1.0.9",
+    "pycountry": "26.2.16"
+  },
+  "fixed_texts": [
+    "blancos",
+    "unicode",
+    "descompuesto",
+    "invisibles",
+    "listas",
+    "idiomas",
+    "formato",
+    "json",
+    "separadores",
+    "posdata"
+  ],
+  "comparisons": 5410,
+  "instruction_occurrences": 8340,
+  "coverage": {
+    "es:change_case:capital_word_frequency": 250,
+    "es:change_case:spanish_capital": 250,
+    "es:change_case:spanish_lowercase": 390,
+    "es:combination:repeat_prompt": 410,
+    "es:combination:two_responses": 240,
+    "es:detectable_content:number_placeholders": 270,
+    "es:detectable_content:postscript": 260,
+    "es:detectable_format:constrained_response": 100,
+    "es:detectable_format:json_format": 170,
+    "es:detectable_format:multiple_sections": 140,
+    "es:detectable_format:number_bullet_lists": 310,
+    "es:detectable_format:number_highlighted_sections": 480,
+    "es:detectable_format:title": 370,
+    "es:keywords:existence": 390,
+    "es:keywords:forbidden_words": 490,
+    "es:keywords:frequency": 420,
+    "es:keywords:letter_frequency": 330,
+    "es:language:response_language": 310,
+    "es:length_constraints:nth_paragraph_first_word": 120,
+    "es:length_constraints:number_paragraphs": 270,
+    "es:length_constraints:number_sentences": 520,
+    "es:length_constraints:number_words": 520,
+    "es:punctuation:no_comma": 660,
+    "es:startend:end_checker": 260,
+    "es:startend:quotation": 410
+  },
+  "identical_outputs_and_python_rng_state": true,
+  "synthetic_aggregates_by_scorer": {
+    "A": {
+      "prompt_level_strict_acc": 0.11497227356746766,
+      "inst_level_strict_acc": 0.20827338129496403,
+      "prompt_level_loose_acc": 0.1232902033271719,
+      "inst_level_loose_acc": 0.21810551558752997
+    },
+    "B3": {
+      "prompt_level_strict_acc": 0.11497227356746766,
+      "inst_level_strict_acc": 0.20827338129496403,
+      "prompt_level_loose_acc": 0.1232902033271719,
+      "inst_level_loose_acc": 0.21810551558752997
+    },
+    "native": {
+      "prompt_level_strict_acc": 0.11497227356746766,
+      "inst_level_strict_acc": 0.20827338129496403,
+      "prompt_level_loose_acc": 0.1232902033271719,
+      "inst_level_loose_acc": 0.21810551558752997
+    }
+  },
+  "native_vs_reference_edge_cases": {
+    "omissions_matching_scores": 806,
+    "omissions_rejected_by_both": 86,
+    "matching_seeded_pairs": 96,
+    "valid_json_depths_accepted": 100,
+    "reference_recursion_errors": 18
+  }
+}

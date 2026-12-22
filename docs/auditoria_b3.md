@@ -1,6 +1,6 @@
 # Auditoría de compatibilidad y robustez de B3
 
-[Uso](../README.md) · [Catálogo de reglas](reglas.md) · [Compatibilidad con Lighteval](compatibilidad.md) · [Informe de la ejecución](resultados_auditoria_b3.json)
+[Uso](../README.es.md) · [Catálogo de reglas](reglas.md) · [Compatibilidad con Lighteval](compatibilidad.md) · [Informe de la ejecución](resultados_auditoria_b3.json)
 
 > **Informe histórico.** Los resultados de esta página corresponden a la implementación anterior. Consultá [los cambios y la verificación actual](robustez_b3.md) para repetir la auditoría con B3 actualizado. Para reproducir el diagnóstico original usá el commit `ecede10`.
 
@@ -10,7 +10,7 @@ Se auditó el código del commit local `f0b3816`, sin cambios en A, B3 ni Lighte
 
 ## Repetir la auditoría
 
-Con el entorno del [README](../README.md) instalado y el dataset en la caché, ejecutar desde la raíz del proyecto.
+Con el entorno del [README](../README.es.md) instalado y el dataset en la caché, ejecutar desde la raíz del proyecto.
 
 ```bash
 source ./cpu.sh

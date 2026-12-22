@@ -1,6 +1,6 @@
 # Cómo corrigen inglés y francés y qué cambia en B3
 
-[Guía](../README.md) · [25 reglas españolas](reglas.md) · [Diagnóstico inicial](auditoria_b3.md) · [Pruebas](../tests/test_robustez_b3.py)
+[Guía](../README.es.md) · [25 reglas españolas](reglas.md) · [Diagnóstico inicial](auditoria_b3.md) · [Pruebas](../tests/test_robustez_b3.py)
 
 ## 1. Qué se publicó
 
@@ -63,7 +63,7 @@ Las 204 comparaciones de frecuencia o longitud de los datos españoles traen su 
 
 Los [resultados de desarrollo](resultados_robustez_b3.json) y los [del paquete publicado](resultados_robustez_pypi.json) incluyen versiones, huellas del corrector y resultados. En cada versión coincidieron las cuatro métricas de A y B3 en **5.410 pares**, diez textos por cada fila española con las semillas sincronizadas.
 
-Con el entorno preparado y el dataset español en caché según el [README](../README.md), descargar la revisión inglesa y el paquete publicado en carpetas locales. El script valida el SHA-256 de las filas inglesas. Las pruebas usan texto escrito a mano.
+Con el entorno preparado y el dataset español en caché según el [README](../README.es.md), descargar la revisión inglesa y el paquete publicado en carpetas locales. El script valida el SHA-256 de las filas inglesas. Las pruebas usan texto escrito a mano.
 
 ```bash
 source ./cpu.sh

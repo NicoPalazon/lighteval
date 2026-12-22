@@ -1,6 +1,6 @@
 # Compatibilidad de B3 con el IFEval de Lighteval
 
-[Uso](../README.md) · [Reglas](reglas.md) · [Pruebas ejecutables](../tests/test_b3_compat.py) · [IFEval original en b97a6533](https://github.com/huggingface/lighteval/blob/b97a6533bec22c4184b88526366fdf5d73d502c9/src/lighteval/tasks/tasks/ifeval/main.py)
+[Uso](../README.es.md) · [Reglas](reglas.md) · [Pruebas ejecutables](../tests/test_b3_compat.py) · [IFEval original en b97a6533](https://github.com/huggingface/lighteval/blob/b97a6533bec22c4184b88526366fdf5d73d502c9/src/lighteval/tasks/tasks/ifeval/main.py)
 
 El IFEval original registra una tarea generativa con dos vías de puntuación. Ambas reciben texto. Para verificar los formatos se usaron respuestas fijas en CPU. No se estimó el rendimiento de un modelo, ni se probaron proveedores de inferencia, plantillas de chat o hardware de aceleración.
 
@@ -26,7 +26,7 @@ El IFEval original registra una tarea generativa con dos vías de puntuación. A
 
 ## Cómo repetir los controles
 
-Desde la raíz del proyecto con el entorno y los datos preparados según el [README](../README.md).
+Desde la raíz del proyecto con el entorno y los datos preparados según el [README](../README.es.md).
 
 ```bash
 source ./cpu.sh

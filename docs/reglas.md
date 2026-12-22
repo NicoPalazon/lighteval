@@ -1,6 +1,6 @@
 # Las 25 reglas de IFEval en español
 
-[Guía de uso](../README.md) · [Registro completo](../ifeval_es_b3.py) · [Referencia española](https://github.com/EleutherAI/lm-evaluation-harness/blob/65a25f43a712bceced763bcb2a1e31e16936253f/lm_eval/tasks/ifeval/multilingual/instructions/es_instructions.py)
+[Guía de uso](../README.es.md) · [Registro completo](../ifeval_es_b3.py) · [Referencia española](https://github.com/EleutherAI/lm-evaluation-harness/blob/65a25f43a712bceced763bcb2a1e31e16936253f/lm_eval/tasks/ifeval/multilingual/instructions/es_instructions.py)
 
 Cada fila de `BSC-LT/IFEval_es` contiene una consigna (`prompt`), una clave (`key`) y dos listas paralelas. El elemento `i` de `instruction_id_list` selecciona una clase y el de `kwargs` aporta sus parámetros. La descripción que devuelve `build_description` sirve para preparar el corrector. El texto que recibe el modelo sigue siendo el `prompt` original. Si una regla aparece dos veces, se puntúan las dos apariciones por separado.
 
