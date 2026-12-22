@@ -1,0 +1,68 @@
+"""IFEval en español B3. Tarea completa con corrección local."""
+
+from dataclasses import replace
+
+from lighteval.metrics.metrics_sample import SampleLevelComputation
+from lighteval.models.model_output import ModelResponse
+from lighteval.tasks.requests import Doc
+from lighteval.tasks.tasks.ifeval.main import _preprocess_response, ifeval_metrics
+
+import ifeval_es_b2 as b2
+import instructions_es_b3 as es
+
+NEW_RULES = {
+    "es:length_constraints:number_words": es.NumberOfWords,
+    "es:change_case:capital_word_frequency": es.CapitalWordFrequencyChecker,
+    "es:length_constraints:number_sentences": es.NumberOfSentences,
+    "es:change_case:spanish_lowercase": es.LowercaseLettersSpanishChecker,
+    "es:change_case:spanish_capital": es.CapitalLettersSpanishChecker,
+    "es:length_constraints:nth_paragraph_first_word": es.ParagraphFirstWordCheck,
+}
+INSTRUCTION_DICT_ES = {**b2.INSTRUCTION_DICT_ES, **NEW_RULES}
+
+
+def build_checker(rule: str, params: dict):
+    if rule in b2.INSTRUCTION_DICT_ES:
+        return b2.build_checker(rule, params)
+    if rule not in NEW_RULES:
+        raise ValueError(f"Regla fuera de B3: {rule}")
+    checker = NEW_RULES[rule](rule)
+    checker.build_description(**{k: v for k, v in params.items() if v})
+    return checker
+
+
+def check_rules(doc: Doc, candidates: list[str]) -> list[bool]:
+    ids = doc.specific["instructions_id_list"]
+    if not ids:
+        raise ValueError("B3 requiere al menos una regla")
+    results = []
+    for rule, params in zip(ids, doc.specific["kwargs"], strict=True):
+        checker = build_checker(rule, params)
+        results.append(
+            any(t.strip() and checker.check_following(t) for t in candidates)
+        )
+    return results
+
+
+class IFEvalB3Metrics(SampleLevelComputation):
+    def compute(self, doc: Doc, model_response: ModelResponse, **kwargs) -> dict:
+        text = model_response.final_text[0]
+        strict = check_rules(doc, [text])
+        loose = check_rules(doc, _preprocess_response(text))
+        return {
+            "prompt_level_strict_acc": all(strict),
+            "inst_level_strict_acc": strict,
+            "prompt_level_loose_acc": all(loose),
+            "inst_level_loose_acc": loose,
+        }
+
+
+# Se evalúa todo el split. Si aparece un ID inesperado, se informa el error.
+ifeval_es_b3 = replace(
+    b2.ifeval_es_b2,
+    name="ifeval-es-b3",
+    hf_filter=None,
+    metrics=[replace(ifeval_metrics, sample_level_fn=IFEvalB3Metrics())],
+)
+
+TASKS_TABLE = [ifeval_es_b3]

@@ -1,16 +1,91 @@
-# IFEval en español · Referencia A y prototipos B1 y B2
+# IFEval en español · Tarea local para Lighteval
 
-Las tres tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
+Las cuatro tareas se cargan localmente mediante `--custom-tasks` y usan la misma revisión del dataset. Las pruebas emplean respuestas fijas en CPU.
 
 | Tarea | Archivo | Quién corrige | Cobertura |
 |---|---|---|---|
 | `ifeval-es` (A) | [ifeval_es.py](ifeval_es.py) | EleutherAI | 541 consignas, 25 tipos de regla |
 | `ifeval-es-b1` (B1) | [ifeval_es_b1.py](ifeval_es_b1.py) | Clases existentes de Lighteval | 213 consignas completas, 12 tipos de regla |
 | `ifeval-es-b2` (B2) | [ifeval_es_b2.py](ifeval_es_b2.py) | Las 12 clases de B1 más [7 adaptaciones](instructions_es.py) | 365 consignas completas, 19 tipos de regla |
+| `ifeval-es-b3` (B3) | [ifeval_es_b3.py](ifeval_es_b3.py) | Las 19 clases de B2 más [6 reglas españolas](instructions_es_b3.py) | 541 consignas, 25 tipos de regla |
 
 **B1 y B2 son subconjuntos de desarrollo.** Para comparar resultados agregados, cada par de tareas debe recibir las mismas consignas y respuestas. Ninguno de los dos subconjuntos representa el benchmark completo.
 
-## Ejecutar en CPU
+## Usar B3 en CPU
+
+**Elegí B3 para corregir todo el dataset con código local.** A es la referencia de EleutherAI. [La guía de las 25 reglas](docs/reglas.md) explica los parámetros, las decisiones de implementación y los casos especiales. Las pruebas usan texto fijo y no miden la calidad de ningún modelo generativo.
+
+### 1. Preparar el entorno
+
+Trabajá en la raíz del proyecto. Si ya tenés el entorno instalado, pasá al paso 2. La instalación requiere Bash, Git, curl, tar, sha256sum, uv, acceso a Internet y el commit de Lighteval indicado en [versiones](#versiones-y-procedencia). Si ya tenés el clon, ejecutá solo el segundo comando con su ruta.
+
+```bash
+git clone https://github.com/huggingface/lighteval.git ../lighteval
+bash preparar.sh ../lighteval
+```
+
+[preparar.sh](preparar.sh) instala una copia de Lighteval con `git archive` en un entorno propio. Los archivos temporales se guardan en `.cache/`. El instalador incluye las dependencias para comparar con A.
+
+### 2. Verificar la tarea y corregir una respuesta
+
+```bash
+source ./cpu.sh
+lighteval tasks inspect ifeval-es-b3 --custom-tasks ./ifeval_es_b3.py --num-samples 1
+python ejemplo_b3.py 1040 $'Presentación\n"Samuel Gil. Experiencia en VENTAS."'
+```
+
+La primera inspección descarga el dataset. `cpu.sh` activa el entorno de CPU y agrega la carpeta del proyecto a `PYTHONPATH`. Repetí `source ./cpu.sh` en cada nueva terminal. [ejemplo_b3.py](ejemplo_b3.py) recibe la clave original de una consigna y el texto a corregir. Carga la tarea con `Registry`, busca la clave y entrega un `ModelResponse` a `apply_metric`. Fija semillas solo para el ejemplo.
+
+Los parámetros de la fila 1040 exigen entre 1 y 10 palabras en mayúsculas y comillas dobles. Esta respuesta deja una introducción fuera de las comillas.
+
+| Resultado esperado | Estricto | Flexible |
+|---|---|---|
+| Máximo de 10 palabras en mayúsculas | Pasa | Pasa |
+| Mínimo de 1 palabra en mayúsculas | Pasa | Pasa |
+| Comillas dobles | Falla | Pasa |
+| Consigna completa | Falla | Pasa |
+
+Al quitar la primera línea queda el texto entre comillas. Cada `inst_level_*_acc` conserva los resultados por instrucción en el orden del dataset. Cada `prompt_level_*_acc` comprueba si pasaron todas. En el promedio final cada consigna pesa una vez a nivel de consigna y cada aparición pesa una vez a nivel de instrucción.
+
+### 3. Verificar las reglas y comparar contra A
+
+```bash
+python -m pytest -q tests/test_b3_rules.py
+python -m pytest -q -s tests/test_b3_vs_a.py
+# Después de descargar el dataset se puede trabajar sin conexión.
+HF_HUB_OFFLINE=1 python -m pytest -q
+```
+
+[B3](ifeval_es_b3.py) conserva el formateador y las agregaciones de B2. Quita el filtro de filas y delega la construcción de los 19 correctores existentes en B2. Cada ID desconocido produce un error. Las seis clases nuevas están en [instructions_es_b3.py](instructions_es_b3.py). B3 funciona sin importar `lm_eval`. La comparación contra A sí lo importa.
+
+| Recorrido de [test_b3_vs_a.py](tests/test_b3_vs_a.py) | Comparaciones |
+|---|---:|
+| 205 apariciones de las seis reglas nuevas, seis textos por aparición | 1.230 |
+| Las 541 consignas completas con tres textos por consigna, 834 instrucciones por recorrido | 1.623 |
+| Dos límites y comillas en la fila 1040 | 5 |
+| Total de comparaciones de las cuatro métricas contra A | 2.858 |
+
+Las 2.858 comparaciones coincidieron en las versiones fijadas. También se compararon las cuatro agregaciones y el estado aleatorio posterior a cada lote. Son controles de equivalencia para esos textos. Las semillas se sincronizan en las pruebas porque tanto la detección de idiomas como algunas reglas pueden variar.
+
+### Qué necesita spaCy
+
+B3 carga los modelos al primer uso y los conserva en memoria durante el proceso. `number_words` y `capital_word_frequency` usan `es_core_news_sm`. `number_sentences` usa ese mismo modelo si detecta español o falla la detección y `xx_sent_ud_sm` para otros idiomas. Las 22 reglas restantes funcionan sin cargar modelos de spaCy. La referencia A también importa `ca_core_news_sm` por cómo inicializa su registro multilingüe.
+
+Si aparece un error al cargar el corrector, comprobá la instalación en el entorno activo. Para validar A, incluí también `ca_core_news_sm` en la lista.
+
+```bash
+python - <<'PY'
+import spacy, torch
+assert torch.version.cuda is None
+spacy.require_cpu()
+for name in ("es_core_news_sm", "xx_sent_ud_sm"):
+    print(name, spacy.load(name).meta["version"])
+PY
+```
+
+Si falta un modelo, repetí `bash preparar.sh ../lighteval` con la ruta correcta. Una dependencia ausente interrumpe la ejecución. Nunca se registra como un fallo de la respuesta.
+
+## Inspeccionar A, B1 y B2
 
 Desde esta carpeta, con el entorno ya instalado, ejecutá lo siguiente en Bash.
 
@@ -23,7 +98,7 @@ python -m pytest -v tests/test_b1.py
 python -m pytest -q -s tests/test_b1_vs_a.py
 ```
 
-El script `cpu.sh` agrega este directorio a `PYTHONPATH` para que la CLI pueda importar los módulos de B2. También podés inspeccionar A y ejecutar todas las pruebas de ambos prototipos.
+El script `cpu.sh` agrega este directorio a `PYTHONPATH` para que la CLI pueda importar los módulos de B2. También podés inspeccionar A y ejecutar todas las pruebas del proyecto.
 
 ```bash
 lighteval tasks inspect ifeval-es --custom-tasks ./ifeval_es.py --num-samples 1
@@ -42,8 +117,6 @@ for module in json.load(sys.stdin):
 ```
 
 En el commit probado, `tasks list` muestra cero tareas incluso con el registro cargado y `inspect --show-config` falla al llamar a `str(self, lite)`. El segundo error también se reproduce con la tarea inglesa. La inspección sin esa opción funciona.
-
-Para reinstalar en otra carpeta necesitás Bash, Git, curl, tar, sha256sum, uv, acceso a Internet y un clon de Lighteval con el commit indicado abajo. Ejecutá `bash preparar.sh /ruta/al/clon/lighteval` antes de los comandos anteriores. Por defecto se busca `../lighteval`. El script instala una copia exportada con `git archive`, en un entorno virtual propio. Los datos temporales se guardan en `.cache/`.
 
 ## Cómo funciona A
 
@@ -128,7 +201,7 @@ En la fila 1705 se pide la frase «Espero que esté de acuerdo conmigo.». A qui
 | `P.P.D. Espero que esté de acuerdo conmigo..` | Sí, sí | Sí, sí |
 | El final anterior seguido de una línea adicional `Fin` | Sí, no | Sí, sí |
 
-Quedan 176 consignas con al menos una regla pendiente. Faltan `number_words`, `number_sentences`, `nth_paragraph_first_word`, `spanish_capital`, `spanish_lowercase` y `capital_word_frequency`.
+B3 incorpora las 176 consignas que quedaban fuera de B2. [Ver las seis reglas y sus motivos](docs/reglas.md#b3--6-reglas-205-apariciones).
 
 ## Versiones y procedencia
 
