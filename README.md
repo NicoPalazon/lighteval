@@ -70,6 +70,17 @@ Las 2.858 comparaciones coincidieron en las versiones fijadas. También se compa
 
 [Compatibilidad con Lighteval e Inspect AI](docs/compatibilidad.md) documenta las ocho variantes, el texto posprocesado, las agregaciones y las limitaciones de la CLI de Inspect AI para tareas personalizadas.
 
+### Auditoría de robustez
+
+[Resultados y casos reproducibles](docs/auditoria_b3.md) · [Informe JSON](docs/resultados_auditoria_b3.json) · [Pruebas por regla](tests/test_auditoria_b3.py)
+
+La matriz recorrió las 541 filas con diez respuestas de estrés por fila. Las 5.410 comparaciones con semillas sincronizadas coincidieron. Las sondas adicionales encontraron variación del detector de idioma sin semilla, un límite con JSON extremadamente profundo y diferencias si se eliminan parámetros en copias sintéticas.
+
+```bash
+HF_HUB_OFFLINE=1 python auditar_b3.py
+HF_HUB_OFFLINE=1 python -m pytest -q tests/test_auditoria_b3.py
+```
+
 ### Qué necesita spaCy
 
 B3 carga los modelos al primer uso y los conserva en memoria durante el proceso. `number_words` y `capital_word_frequency` usan `es_core_news_sm`. `number_sentences` usa ese mismo modelo si detecta español o falla la detección y `xx_sent_ud_sm` para otros idiomas. Las 22 reglas restantes funcionan sin cargar modelos de spaCy. La referencia A también importa `ca_core_news_sm` por cómo inicializa su registro multilingüe.
