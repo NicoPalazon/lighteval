@@ -52,6 +52,7 @@ Al quitar la primera línea queda el texto entre comillas. Cada `inst_level_*_ac
 ```bash
 python -m pytest -q tests/test_b3_rules.py
 python -m pytest -q -s tests/test_b3_vs_a.py
+python -m pytest -q tests/test_b3_compat.py
 # Después de descargar el dataset se puede trabajar sin conexión.
 HF_HUB_OFFLINE=1 python -m pytest -q
 ```
@@ -66,6 +67,8 @@ HF_HUB_OFFLINE=1 python -m pytest -q
 | Total de comparaciones de las cuatro métricas contra A | 2.858 |
 
 Las 2.858 comparaciones coincidieron en las versiones fijadas. También se compararon las cuatro agregaciones y el estado aleatorio posterior a cada lote. Son controles de equivalencia para esos textos. Las semillas se sincronizan en las pruebas porque tanto la detección de idiomas como algunas reglas pueden variar.
+
+[Compatibilidad con Lighteval e Inspect AI](docs/compatibilidad.md) documenta las ocho variantes, el texto posprocesado, las agregaciones y las limitaciones de la CLI de Inspect AI para tareas personalizadas.
 
 ### Qué necesita spaCy
 
