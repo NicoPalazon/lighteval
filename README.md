@@ -4,7 +4,7 @@
 
 Evaluate Spanish instruction following with [BSC-LT/IFEval_es](https://huggingface.co/datasets/BSC-LT/IFEval_es/tree/9d595fc42ac6df86998633aaa79c2ab17dfb1851). The test split has **541 prompts, 834 instruction occurrences and 25 instruction types**. Each prompt has one or more rules, such as a limit on uppercase words or a requirement to return valid JSON.
 
-The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) registers `ifeval-es` as a built-in multilingual task. This separate `codex/c4-validation` branch preserves the prototype history, the reference wrapper and the comparison tools. The native implementation is on the fork branch and has not been merged upstream.
+The [Lighteval fork](https://github.com/NicoPalazon/lighteval/tree/a46f1975df64ab7a004246277b14b67f9cccee08) registers `ifeval-es` as a built-in multilingual task. This separate `test/ifeval-es` branch preserves the prototype history, the reference wrapper and the comparison tools. The native implementation is on the fork branch and has not been merged upstream.
 
 The installation commands below pin the C5 implementation. To compare the scores with EleutherAI, follow the [CPU validation instructions](docs/c5-validation.md#reproduction).
 
@@ -13,7 +13,7 @@ The installation commands below pin the C5 implementation. To compare the scores
 From a fresh Python 3.11 environment with [uv](https://github.com/astral-sh/uv), run these commands in Bash. The first download requires network access. The scorer works without `lm-eval`.
 
 ```bash
-git clone --branch codex/ifeval-es https://github.com/NicoPalazon/lighteval.git lighteval-es
+git clone --branch feat/ifeval-es https://github.com/NicoPalazon/lighteval.git lighteval-es
 cd lighteval-es
 git checkout a46f1975df64ab7a004246277b14b67f9cccee08
 uv venv --python 3.11
@@ -35,7 +35,7 @@ The last command displays one dataset row. It does not generate or score a respo
 To explore the rules without running a generative model, use this repository's standalone B3 task. Start a new shell in an empty working directory. Skip the first two commands if you already have the validation branch checked out. You need Bash, Git, uv, curl, tar and sha256sum. If you already have a Lighteval checkout containing [the base commit](https://github.com/huggingface/lighteval/tree/b97a6533bec22c4184b88526366fdf5d73d502c9), pass its path to `preparar.sh` and skip the upstream clone.
 
 ```bash
-git clone --single-branch --branch codex/c4-validation https://github.com/NicoPalazon/lighteval.git ifeval-validation
+git clone --single-branch --branch test/ifeval-es https://github.com/NicoPalazon/lighteval.git ifeval-validation
 cd ifeval-validation
 git clone https://github.com/huggingface/lighteval.git ../lighteval
 bash preparar.sh ../lighteval

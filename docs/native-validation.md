@@ -50,11 +50,11 @@ The Inspect AI check uses the Python adapter. The [upstream Inspect CLI](https:/
 
 ## Reproduce the comparison
 
-Run the [prototype setup](../README.md#score-a-hand-written-response) first. It prepares the reference environment, the verified model wheels and NLTK data. From the root of the `codex/c4-validation` checkout, use a fresh shell and an unused sibling directory for the fork. This second virtual environment keeps the prototype's installation intact.
+Run the [prototype setup](../README.md#score-a-hand-written-response) first. It prepares the reference environment, the verified model wheels and NLTK data. From the root of the `test/ifeval-es` checkout, use a fresh shell and an unused sibling directory for the fork. This second virtual environment keeps the prototype's installation intact.
 
 ```bash
 source ./cpu.sh
-git clone --branch codex/ifeval-es https://github.com/NicoPalazon/lighteval.git ../lighteval-native
+git clone --branch feat/ifeval-es https://github.com/NicoPalazon/lighteval.git ../lighteval-native
 fork="$(cd ../lighteval-native && pwd)"
 git -C "$fork" checkout 8cd2ecc58449d9b676a7fac761b094e798afa7ed
 uv venv --python 3.11.15 "$fork/.venv"

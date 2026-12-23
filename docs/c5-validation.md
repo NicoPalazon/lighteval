@@ -55,11 +55,11 @@ Only the tests skip when required models are unavailable. The task checks for th
 
 ## Reproduction
 
-Run the [prototype setup](../README.md#score-a-hand-written-response) first. It prepares the reference environment, the verified model wheels and NLTK data. From the root of the `codex/c4-validation` checkout, use a fresh shell and an unused sibling directory for the fork. This second virtual environment keeps the prototype's installation intact.
+Run the [prototype setup](../README.md#score-a-hand-written-response) first. It prepares the reference environment, the verified model wheels and NLTK data. From the root of the `test/ifeval-es` checkout, use a fresh shell and an unused sibling directory for the fork. This second virtual environment keeps the prototype's installation intact.
 
 ```bash
 source ./cpu.sh
-git clone --branch codex/ifeval-es https://github.com/NicoPalazon/lighteval.git ../lighteval-native
+git clone --branch feat/ifeval-es https://github.com/NicoPalazon/lighteval.git ../lighteval-native
 fork="$(cd ../lighteval-native && pwd)"
 git -C "$fork" checkout a46f1975df64ab7a004246277b14b67f9cccee08
 uv venv --python 3.11.15 "$fork/.venv"
